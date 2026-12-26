@@ -8,7 +8,7 @@ Use Node.js 24 and PostgreSQL. Create an empty database and copy .env.example to
 
 ```sh
 npm ci
-npx prisma generate
+npx prisma generate --config prisma7.config.ts
 npm run db:migrate
 npm run db:seed
 npm run admin:create -- owner@example.com "Site administrator"
@@ -31,7 +31,7 @@ For a persistent production deployment, choose a paid or otherwise durable Postg
 
 Prisma Compute and Prisma Postgres can host the existing Next.js server and database under a Prisma Free workspace. Confirm that the target workspace is on Free before provisioning. Build from a clean checkout without local .env files because Next.js may copy them into the standalone artifact. Set `NEXT_STANDALONE=1` in the deployment shell before building for Compute. The Render build continues to use Next.js's standard output.
 
-Use the Prisma platform CLI for hosting operations and this project's pinned Prisma ORM CLI for schema migrations. Create a database in the Free workspace, apply `npm run db:migrate` and `npm run db:seed` using its direct connection, then configure the service's pooled `DATABASE_URL` and a fresh `RATE_LIMIT_SECRET` as runtime secrets. Once Compute assigns the public hostname, set `SITE_URL` to its HTTPS origin and redeploy so sign-in and public forms use the correct origin. Validate the homepage, `/api/health`, and `/admin` after deployment. [Prisma Compute deployment](https://www.prisma.io/docs/cli/deploy), [Prisma Free plan](https://www.prisma.io/pricing).
+Use the Prisma platform CLI for hosting operations. The `prisma7.config.ts` file keeps this project's pinned Prisma ORM CLI and migrations independent of the hosting CLI. Create a database in the Free workspace, apply `npm run db:migrate` and `npm run db:seed` using its direct connection, then configure the service's pooled `DATABASE_URL` and a fresh `RATE_LIMIT_SECRET` as runtime secrets. Once Compute assigns the public hostname, set `SITE_URL` to its HTTPS origin and redeploy so sign-in and public forms use the correct origin. Validate the homepage, `/api/health`, and `/admin` after deployment. [Prisma Compute deployment](https://www.prisma.io/docs/cli/deploy), [Prisma Free plan](https://www.prisma.io/pricing).
 
 ## Environment
 
@@ -60,7 +60,7 @@ Use the Prisma platform CLI for hosting operations and this project's pinned Pri
 
 ## Maintenance and troubleshooting
 
-- If migrations fail, confirm the database is reachable from the service and the database user can apply schema migrations. Check `npx prisma migrate status`. In production, use `npm run db:migrate`; review any failed migration before resolving it. Run `npm run db:seed` after successful migrations.
+- If migrations fail, confirm the database is reachable from the service and the database user can apply schema migrations. Check `npx prisma migrate status --config prisma7.config.ts`. In production, use `npm run db:migrate` and review any failed migration before resolving it. Run `npm run db:seed` after successful migrations.
 - If health is 503, check the database URL, service logs, credentials and database expiration. Health exposes only status. If a POST fails after adding a domain, check SITE_URL and the browser origin. If the image is missing, ensure the matching file in public is committed.
 - To deploy on a paid tier with a pre-deploy phase, move migrations and seeding there and use `npm start` as the start command. For schema changes, back up first and use changes compatible with the old and new app versions during rolling deployment.
 - Run `npm run db:cleanup` periodically to clear expired sessions and rate-limit buckets. Review customer data retention and approved deletion procedures, enable database backups and test restoration. Concurrent mutations use PostgreSQL transactions, with retry feedback when a conflicting write wins.
