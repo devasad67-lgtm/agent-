@@ -27,6 +27,12 @@ The admin command prompts for a hidden password, requires at least 14 characters
 
 For a persistent production deployment, choose a paid or otherwise durable PostgreSQL plan with backups and a web tier that meets your uptime needs. Render's free web service sleeps after 15 idle minutes and shares a workspace allowance of 750 instance hours per month. Free PostgreSQL has 1 GB, becomes inaccessible after 30 days, and is deleted after a further 14 days unless upgraded. Charges may apply to paid instances or usage beyond included allowances. Review the live plan and any charges before applying paid changes. [Free instance limits](https://render.com/docs/free), [Render pricing](https://render.com/pricing), [Blueprint reference](https://render.com/docs/blueprint-spec).
 
+## Card-free deployment option
+
+Prisma Compute and Prisma Postgres can host the existing Next.js server and database under a Prisma Free workspace. Confirm that the target workspace is on Free before provisioning. Build from a clean checkout without local .env files because Next.js may copy them into the standalone artifact. Set `NEXT_STANDALONE=1` in the deployment shell before building for Compute. The Render build continues to use Next.js's standard output.
+
+Use the Prisma platform CLI for hosting operations and this project's pinned Prisma ORM CLI for schema migrations. Create a database in the Free workspace, apply `npm run db:migrate` and `npm run db:seed` using its direct connection, then configure the service's pooled `DATABASE_URL` and a fresh `RATE_LIMIT_SECRET` as runtime secrets. Once Compute assigns the public hostname, set `SITE_URL` to its HTTPS origin and redeploy so sign-in and public forms use the correct origin. Validate the homepage, `/api/health`, and `/admin` after deployment. [Prisma Compute deployment](https://www.prisma.io/docs/cli/deploy), [Prisma Free plan](https://www.prisma.io/pricing).
+
 ## Environment
 
 | Variable | Purpose |
@@ -41,6 +47,7 @@ For a persistent production deployment, choose a paid or otherwise durable Postg
 | PORT | Render provides this for the web service. |
 | TEST_DATABASE_URL | Disposable PostgreSQL database ending in _test, used solely by Playwright. |
 | INITIAL_ADMIN_PASSWORD | Optional one-time secret for noninteractive account creation. Remove it after use. |
+| NEXT_STANDALONE | Set to 1 when building for a host that consumes Next.js standalone output. |
 
 ## Staff workflow
 
