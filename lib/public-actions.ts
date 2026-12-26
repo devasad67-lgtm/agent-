@@ -34,7 +34,7 @@ export async function sendInquiry(_previous:PublicState, form:FormData):Promise<
   const assignment = category ? await attributedAssignment(category.id,data.code) : null;
   await db.inquiry.create({data:{
     type:data.type, name:data.name, phone:data.phone, email:data.email||null, zip:data.zip,
-    categoryId:category?.id, description:data.description, consentText:data.type==='service'?consent:contactConsent,
+    categoryId:category?.id, description:data.description, consentText:(data.type==='service'?consent:contactConsent)+' I acknowledge the privacy policy.',
     events:{create:{kind:'INQUIRY', categoryId:category?.id, assignmentId:assignment?.id, campaignId:assignment?.campaignId, employeeId:assignment?.employeeId, ...attribution(data,data.referrer)}},
   }});
   return {ok:true,message:'Your message was received. If a response is needed, we’ll use the contact details you provided.'};

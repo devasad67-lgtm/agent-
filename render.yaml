@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: usa-home-services-connect
+    runtime: node
+    plan: free
+    region: ohio
+    healthCheckPath: /api/health
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run db:migrate && npm run db:seed && npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: usa-home-services-connect-db
+          property: connectionString
+      - key: RATE_LIMIT_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
+databases:
+  - name: usa-home-services-connect-db
+    plan: free
+    region: ohio
+    postgresMajorVersion: "17"
+    ipAllowList: []
+

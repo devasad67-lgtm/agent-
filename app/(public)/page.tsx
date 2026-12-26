@@ -22,7 +22,7 @@ export default async function Home(){
         <div className="hero-actions"><Link className="button" href="/service-request">Request Service <ArrowRight size={19}/></Link><Link className="button secondary" href="#services">Explore Services <ArrowDown size={17}/></Link></div>
         <div className="hero-note"><ShieldCheck size={20}/><Link href="/disclosure">Independent referrals and advertising disclosure</Link></div>
       </div>
-      <div className="hero-photo"><Image src="/porch.webp" alt="Illustrative home repair technician on a front porch" fill priority sizes="(max-width: 760px) 94vw, 50vw"/><div className="photo-caption"><House size={20}/><span>Home repair starts here</span></div></div>
+      <div className="hero-photo"><Image src="/porch.webp" alt="Illustrative home repair technician on a front porch" fill priority sizes="(max-width: 760px) 94vw, 50vw"/><div className="photo-caption"><House size={20}/><span>Illustrative photo</span></div></div>
     </div></section>
     <section className="section wrap" id="services"><div className="section-title"><div><div className="eyebrow"><span/> Browse services</div><h2>What needs fixing?</h2></div><p>Find a guide for common household repairs, or send us a service inquiry.</p></div>
       <div className="services-grid">{list.map(item=><ServiceCard key={item.id} item={item}/>)}</div>

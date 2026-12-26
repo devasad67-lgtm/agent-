@@ -25,11 +25,12 @@ export function marketingFields() {
       const value=url.searchParams.get(key);
       if(value && /^[\p{L}\p{N} ._:@/-]{1,100}$/u.test(value)) next[key]=value;
     }
-    if(document.referrer) {
+    const tagged=Object.keys(next).length>0;
+    if(document.referrer && (tagged || !Object.keys(prior).length)) {
       const ref=new URL(document.referrer);
       if(ref.origin!==location.origin) next.referrer=ref.origin.slice(0,100);
     }
-    const fields=Object.keys(next).length?{...prior,...next}:prior;
+    const fields=Object.keys(next).length?next:prior;
     sessionStorage.setItem('connect-attribution',JSON.stringify(fields));
     return fields;
   } catch {return {};}
@@ -45,7 +46,11 @@ export function Tracking({id}:{id:string}) {
     if(choice!=='yes'||!/^G-[A-Z0-9]+$/.test(id)) return;
     if(!window.gtag){
       window.dataLayer=window.dataLayer||[];
-      window.gtag=function(){window.dataLayer?.push(arguments);};
+      window.gtag=function(){
+        // Google Tag's queue expects the original arguments object.
+        // eslint-disable-next-line prefer-rest-params
+        window.dataLayer?.push(arguments);
+      };;
       const script=document.createElement('script');
       script.async=true;
       script.src='https://www.googletagmanager.com/gtag/js?id='+id;

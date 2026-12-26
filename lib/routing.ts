@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
+import { validPhone } from './security';
 
 export type Attribution = { source:string; medium:string; label:string; content:string; term:string; referrer:string };
 const clean = (value: string | undefined) => /^[\p{L}\p{N} ._:@/-]{1,100}$/u.test(value || '') ? value! : '';
@@ -35,7 +36,7 @@ export async function callOptions(categoryId: string, landingId: string | null, 
   };
   const candidates = await db.assignment.findMany({where,include:{campaign:{include:{network:true}},number:true},orderBy:[{startedAt:'desc'},{id:'asc'}]});
   return candidates.filter(({campaign,number}) =>
-    campaign.networkId === number.networkId &&
+    campaign.networkId === number.networkId && validPhone(number.phone) &&
     campaign.sources.split(',').map(s=>s.trim()).includes(source) &&
     inHours(campaign.hours,campaign.timezone) &&
     campaign.coverage.split(',').map(s=>s.trim()).some(range => range === 'US' || (/^\d{5}$/.test(range) && (!zip || range === zip)) || (/^\d{3}\*$/.test(range) && (!zip || zip.startsWith(range.slice(0,3)))))

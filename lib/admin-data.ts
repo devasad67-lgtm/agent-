@@ -23,7 +23,7 @@ export async function readModule(section:string, query:string, after:string, rec
     }
   })();
   const [rows,record]=await Promise.all(results);
-  return {rows,record};
+  return {rows:[...rows],record};
 }
 export function display(value:unknown){
   if(value instanceof Date) return value.toISOString();

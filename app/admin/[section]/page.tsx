@@ -37,13 +37,13 @@ export default async function Page({params,searchParams}:Props){
     return <><div className="admin-heading"><h1>{group.title}</h1></div>{query.saved==='1'&&<p role="status">Changes saved.</p>}<div className="admin-card"><AdminForm section={section} id="" fields={fields} values={values}/></div></>;
   }
   if(!Object.hasOwn(modules,section)) notFound();
-  const module=modules[section];
+  const definition=modules[section];
   const q=typeof query.q==='string'?query.q.slice(0,160):'';
   const after=typeof query.after==='string'?query.after.slice(0,80):'';
   const id=typeof query.id==='string'?query.id.slice(0,80):'';
   const {rows,record}=await readModule(section,q,after,id);
   if(id&&!record) notFound();
-  const fields=section==='assignments'?module.fields.filter(field=>field.key!=='end'||id):module.fields;
+  const fields=section==='assignments'?definition.fields.filter(field=>field.key!=='end'||id):definition.fields;
   const defaults:Record<string,string>={timezone:'America/New_York',position:'0',payoutCents:'0',commissionCents:'0',revenueCents:'0'};
   const values=Object.fromEntries(fields.map(field=>{
     const value=record?.[field.key];
@@ -51,13 +51,13 @@ export default async function Page({params,searchParams}:Props){
   }));
   const editing=Boolean(id||query.new==='1');
   return <>
-    <div className="admin-heading"><h1>{module.title}</h1>{!module.readOnly&&section!=='inquiries'&&<Link href={path+'?new=1'} className="button">Add record</Link>}</div>
+    <div className="admin-heading"><h1>{definition.title}</h1>{!definition.readOnly&&section!=='inquiries'&&<Link href={path+'?new=1'} className="button">Add record</Link>}</div>
     {query.saved==='1'&&<p role="status">Changes saved.</p>}
-    {editing&&!module.readOnly&&<div className="admin-card"><h2>{record?'Edit record':'Add record'}</h2>{record&&<><p className="mono">Record ID {record.id}</p>{info(section,record)}</>}
+    {editing&&!definition.readOnly&&<div className="admin-card"><h2>{record?'Edit record':'Add record'}</h2>{record&&<><p className="mono">Record ID {record.id}</p>{info(section,record)}</>}
       {record?.endedAt||record?.state==='PAID'?<p>This historical record is locked.</p>:<AdminForm key={section+id} section={section} id={id} fields={fields} values={values}/>}
     </div>}
-    {module.search&&<form method="get" className="toolbar"><input name="q" aria-label={'Search '+module.search} placeholder={'Search by '+module.search} defaultValue={q}/><button className="button secondary">Search</button>{q&&<Link className="inline-link" href={path}>Clear</Link>}</form>}
-    <Table records={rows.slice(0,50)} columns={module.columns} editor={!module.readOnly?path:undefined}/>
+    {definition.search&&<form method="get" className="toolbar"><input name="q" aria-label={'Search '+definition.search} placeholder={'Search by '+definition.search} defaultValue={q}/><button className="button secondary">Search</button>{q&&<Link className="inline-link" href={path}>Clear</Link>}</form>}
+    <Table records={rows.slice(0,50)} columns={definition.columns} editor={!definition.readOnly?path:undefined}/>
     <div className="toolbar">{after&&<Link href={path+'?q='+encodeURIComponent(q)} className="inline-link">First page</Link>}{rows.length>50&&<Link className="inline-link" href={path+'?'+new URLSearchParams({q,after:rows[49].id})}>Next page</Link>}</div>
   </>;
 }

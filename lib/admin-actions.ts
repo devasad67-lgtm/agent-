@@ -1,6 +1,7 @@
 'use server';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { Prisma, type User } from '@prisma/client';
 import { z } from 'zod';
 import { db } from './db';
@@ -169,6 +170,7 @@ export async function save(section:string,key:string,_previous:SaveState,form:Fo
       await tx.audit.create({data:{actorId:admin.id,action:key?'update':Object.hasOwn(settingGroups,section)?'settings.update':'create',target}});
       return target;
     },{isolationLevel:'Serializable'});
+    revalidatePath('/admin/'+section);
     redirect('/admin/'+section+(result.includes('/')?'?id='+result.split('/')[1]+'&saved=1':'?saved=1'));
   }catch(error){
     if(error instanceof InputError) return {message:error.message};

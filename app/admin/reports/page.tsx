@@ -17,7 +17,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{calls?:
     db.assignment.findMany({where:{...scope,endedAt:null,campaign:{approval:'APPROVED',active:true,network:{active:true},category:{published:true}},number:{active:true},OR:[{landingId:null},{landing:{published:true}}],...(links?{id:{lt:links}}:{})},take:51,orderBy:{id:'desc'},include:{campaign:{include:{category:true}},landing:true}}),
   ]);
   return <><div className="admin-heading"><div><h1>Reports</h1><p>Call records are reconciled separately from website clicks.</p></div></div><Metrics values={summary}/>
-    <div className="toolbar"><a className="button" href="/api/reports/calls">Download calls CSV</a><a className="button secondary" href="/api/reports/traffic">Download attribution CSV</a></div>
+    <div className="toolbar"><Link className="button" href="/api/reports/calls" prefetch={false} download>Download calls CSV</Link><Link className="button secondary" href="/api/reports/traffic" prefetch={false} download>Download attribution CSV</Link></div>
     <section className="admin-card"><h2>Reconciled calls</h2><Table records={records.slice(0,50)} columns={['reference','occurredAt','state','commissionCents','paidAt',...(admin?['revenueCents','employeeId']:[])]}/>{records.length>50&&<Link className="inline-link" href={'/admin/reports?'+new URLSearchParams({calls:records[49].id,links})}>More calls</Link>}</section>
     <section className="admin-card"><h2>Assigned marketing links</h2><p>Use only the traffic sources approved for each campaign.</p>
       {assignments.length===0&&<p>No eligible assignments found.</p>}
