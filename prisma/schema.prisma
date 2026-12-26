@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+enum Approval {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+enum InquiryStatus {
+  NEW
+  IN_REVIEW
+  CLOSED
+}
+enum TrafficKind {
+  CALL_CLICK
+  INQUIRY
+}
+enum CallState {
+  REPORTED
+  QUALIFIED
+  REJECTED
+  PAID
+}
+model User {
+  id              String @id @default(cuid())
+  email           String @unique
+  name            String
+  password        String
+  role            Role   @default(EMPLOYEE)
+  active          Boolean @default(false)
+  commissionCents Int @default(0)
+  sessions        Session[]
+  assignments     Assignment[]
+  calls           CallRecord[]
+  events          Traffic[]
+  createdAt       DateTime @default(now())
+}
+model Session {
+  tokenHash String @id
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+model Network {
+  id        String @id @default(cuid())
+  name      String @unique
+  active    Boolean @default(false)
+  disclosure String @default("")
+  campaigns Campaign[]
+  numbers   TrackingNumber[]
+}
+model Category {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  description String
+  body        String
+  problems    String
+  faqs        String
+  icon        String @default("wrench")
+  published   Boolean @default(false)
+  position    Int @default(0)
+  campaigns   Campaign[]
+  landings    Landing[]
+  inquiries   Inquiry[]
+  events      Traffic[]
+}
+model Campaign {
+  id          String @id @default(cuid())
+  name        String
+  networkId   String
+  network     Network @relation(fields: [networkId], references: [id])
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  approval    Approval @default(PENDING)
+  active      Boolean @default(false)
+  coverage    String @default("")
+  sources     String @default("")
+  timezone    String @default("America/New_York")
+  hours       String @default("")
+  payoutCents Int @default(0)
+  qualification String @default("")
+  restrictions String @default("")
+  creatives   String @default("")
+  assignments Assignment[]
+  landings    Landing[]
+  calls       CallRecord[]
+  events      Traffic[]
+  @@index([categoryId, approval, active])
+  @@index([networkId])
+}
+model TrackingNumber {
+  id        String @id @default(cuid())
+  networkId String
+  network   Network @relation(fields: [networkId], references: [id])
+  phone     String @unique
+  active    Boolean @default(false)
+  assignments Assignment[]
+  @@index([networkId])
+}
+model Landing {
+  id          String @id @default(cuid())
+  slug        String @unique
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  campaignId  String?
+  campaign    Campaign? @relation(fields: [campaignId], references: [id])
+  title       String
+  description String
+  body        String @default("")
+  published   Boolean @default(false)
+  assignments Assignment[]
+}
+model Assignment {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
+  numberId    String
+  number      TrackingNumber @relation(fields: [numberId], references: [id])
+  landingId   String?
+  landing     Landing? @relation(fields: [landingId], references: [id])
+  employeeId  String?
+  employee    User? @relation(fields: [employeeId], references: [id])
+  linkCode    String @unique @default(cuid())
+  startedAt   DateTime @default(now())
+  endedAt     DateTime?
+  events      Traffic[]
+  @@index([campaignId, endedAt])
+  @@index([employeeId, endedAt])
+  @@index([numberId, endedAt])
+}
+model Inquiry {
+  id           String @id @default(cuid())
+  type         String
+  name         String
+  phone        String
+  email        String?
+  zip          String
+  categoryId   String?
+  category     Category? @relation(fields: [categoryId], references: [id])
+  description  String
+  consentText  String
+  consentAt    DateTime @default(now())
+  status       InquiryStatus @default(NEW)
+  events       Traffic[]
+  @@index([consentAt, id])
+}
+model Traffic {
+  id          String @id @default(cuid())
+  kind        TrafficKind
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  campaignId  String?
+  campaign    Campaign? @relation(fields: [campaignId], references: [id])
+  assignmentId String?
+  assignment  Assignment? @relation(fields: [assignmentId], references: [id])
+  employeeId  String?
+  employee    User? @relation(fields: [employeeId], references: [id])
+  inquiryId   String?
+  inquiry     Inquiry? @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  source      String
+  medium      String @default("")
+  label       String @default("")
+  content     String @default("")
+  term        String @default("")
+  referrer    String @default("")
+  createdAt   DateTime @default(now())
+  @@index([employeeId, kind, createdAt])
+  @@index([campaignId, kind, createdAt])
+  @@index([createdAt, id])
+}
+model CallRecord {
+  id              String @id @default(cuid())
+  reference       String
+  campaignId      String
+  campaign        Campaign @relation(fields: [campaignId], references: [id])
+  employeeId      String?
+  employee        User? @relation(fields: [employeeId], references: [id])
+  occurredAt      DateTime
+  source          String
+  evidence        String
+  state           CallState
+  revenueCents    Int @default(0)
+  commissionCents Int @default(0)
+  paidAt          DateTime?
+  createdAt       DateTime @default(now())
+  @@unique([campaignId, reference])
+  @@index([employeeId, occurredAt])
+  @@index([state, occurredAt])
+}
+model Article {
+  id          String @id @default(cuid())
+  slug        String @unique
+  title       String
+  description String
+  body        String
+  topic       String
+  published   Boolean @default(false)
+  updatedAt   DateTime @updatedAt
+}
+model Setting {
+  key   String @id
+  value String
+}
+model Audit {
+  id        String @id @default(cuid())
+  actorId   String?
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+  @@index([createdAt, id])
+}
+model RateBucket {
+  key       String @id
+  count     Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
