@@ -101,12 +101,10 @@ async function apply(tx:Tx,section:string,key:string,raw:Record<string,FormDataE
       }
       const {end,...data}=assignment.parse(raw);
       if(end) throw new InputError('An assignment begins as active.');
-      const [campaignRow,numberRow,landingRow]=await Promise.all([
-        tx.campaign.findUniqueOrThrow({where:{id:data.campaignId}}),
-        tx.trackingNumber.findUniqueOrThrow({where:{id:data.numberId}}),
-        data.landingId?tx.landing.findUniqueOrThrow({where:{id:data.landingId}}):null,
-        getEmployee(tx,data.employeeId),
-      ]);
+      const campaignRow=await tx.campaign.findUniqueOrThrow({where:{id:data.campaignId}});
+      const numberRow=await tx.trackingNumber.findUniqueOrThrow({where:{id:data.numberId}});
+      const landingRow=data.landingId?await tx.landing.findUniqueOrThrow({where:{id:data.landingId}}):null;
+      await getEmployee(tx,data.employeeId);
       if(campaignRow.networkId!==numberRow.networkId) throw new InputError('The campaign and tracking number must belong to the same network.');
       if(landingRow && (landingRow.categoryId!==campaignRow.categoryId||landingRow.campaignId!==campaignRow.id)) throw new InputError('Set the landing page to this campaign and service first.');
       if(await tx.assignment.count({where:{...data,endedAt:null}})) throw new InputError('An active assignment already exists.');
