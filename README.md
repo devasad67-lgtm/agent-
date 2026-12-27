@@ -27,17 +27,30 @@ The admin command prompts for a hidden password, requires at least 14 characters
 
 For a persistent production deployment, choose a paid or otherwise durable PostgreSQL plan with backups and a web tier that meets your uptime needs. Render's free web service sleeps after 15 idle minutes and shares a workspace allowance of 750 instance hours per month. Free PostgreSQL has 1 GB, becomes inaccessible after 30 days, and is deleted after a further 14 days unless upgraded. Charges may apply to paid instances or usage beyond included allowances. Review the live plan and any charges before applying paid changes. [Free instance limits](https://render.com/docs/free), [Render pricing](https://render.com/pricing), [Blueprint reference](https://render.com/docs/blueprint-spec).
 
-## Card-free deployment option
+## Production on Prisma Free
 
 Prisma Compute and Prisma Postgres can host the existing Next.js server and database under a Prisma Free workspace. Confirm that the target workspace is on Free before provisioning. Build from a clean checkout without local .env files because Next.js may copy them into the standalone artifact. Set `NEXT_STANDALONE=1` in the deployment shell before building for Compute. The Render build continues to use Next.js's standard output.
 
 Use the Prisma platform CLI for hosting operations. The `prisma7.config.ts` file keeps this project's pinned Prisma ORM CLI and migrations independent of the hosting CLI. Create a database in the Free workspace, apply `npm run db:migrate` and `npm run db:seed` using its direct connection, then configure the service's pooled `DATABASE_URL` and a fresh `RATE_LIMIT_SECRET` as runtime secrets. Once Compute assigns the public hostname, set `SITE_URL` to its HTTPS origin and redeploy so sign-in and public forms use the correct origin. Validate the homepage, `/api/health`, and `/admin` after deployment. [Prisma Compute deployment](https://www.prisma.io/docs/cli/deploy), [Prisma Free plan](https://www.prisma.io/pricing).
 
+From a clean Linux checkout, install the separate Compute toolchain and deploy the existing `usa-home-services-connect` project using the Next.js adapter. The adapter packages the standalone output, including server dependencies and public assets. The application continues to use the PostgreSQL database configured through `DATABASE_URL`.
+
+```sh
+npm ci --include=dev
+npm install --prefix deploy/prisma
+NEXT_STANDALONE=1 npm run build
+deploy/prisma/node_modules/.bin/prisma deploy --config deploy/prisma/config.mjs
+```
+
+The existing production URLs are recorded in the [public URL worksheet](verification/urls.md). For changes to this deployment, use the existing `usa-home-services-connect` project and `homeservices` database.
+
+To create the first permanent administrator, obtain a direct TLS connection URL for `homeservices` from the Prisma Console. In a trusted terminal with this repository checked out, run `npm ci --include=dev` and `npx prisma generate --config prisma7.config.ts`. Set `DATABASE_URL` to the direct URL for that terminal session, then run `npm run admin:create -- owner@example.com "Site administrator"` with your email. Enter a unique password of at least 14 characters at the hidden prompt. Clear `DATABASE_URL` from the terminal and open the [admin dashboard](https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/admin) to sign in.
+
 ## Environment
 
 | Variable | Purpose |
 |---|---|
-| DATABASE_URL | PostgreSQL connection URL. Use Render's internal URL for the hosted app. |
+| DATABASE_URL | PostgreSQL connection URL. Use the pooled Prisma Postgres URL for Compute, the direct URL for migrations and owner setup, or the internal URL for Render. |
 | SITE_URL | Canonical origin, including scheme. Takes precedence over RENDER_EXTERNAL_URL. |
 | RENDER_EXTERNAL_URL | Render-provided fallback HTTPS origin. |
 | RATE_LIMIT_SECRET | Random secret for keyed rate-limit buckets, at least 32 characters. |

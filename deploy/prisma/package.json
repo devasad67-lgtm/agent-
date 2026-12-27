@@ -1,0 +1,10 @@
+{
+  "name": "usa-home-services-connect-deployment",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@prisma/composer": "0.47.0",
+    "@prisma/composer-prisma-cloud": "0.47.0",
+    "prisma": "8.0.1"
+  }
+}

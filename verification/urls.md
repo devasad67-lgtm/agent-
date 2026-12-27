@@ -1,17 +1,20 @@
 # Public URL worksheet
 
-Production origin and verification date are pending deployment. Replace `{{SITE_URL}}` with the verified public HTTPS origin and record an HTTP check date for each destination before submission.
+The following destinations were verified over HTTPS on December 27, 2026.
 
-| Destination | Proposed URL |
+| Destination | Public URL |
 |---|---|
-| Home | {{SITE_URL}}/ |
-| Plumbing | {{SITE_URL}}/services/plumbing |
-| Appliance Repair | {{SITE_URL}}/services/appliance-repair |
-| Heating & Cooling | {{SITE_URL}}/services/hvac |
-| Drain & Sewer | {{SITE_URL}}/services/drain-sewer |
-| Water Heaters | {{SITE_URL}}/services/water-heaters |
-| Inquiry | {{SITE_URL}}/service-request |
-| Disclosure | {{SITE_URL}}/disclosure |
-| Resources | {{SITE_URL}}/blog |
-| Sitemap | {{SITE_URL}}/sitemap.xml |
+| Home | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/ |
+| Plumbing | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/plumbing |
+| Appliance Repair | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/appliance-repair |
+| Heating & Cooling | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/hvac |
+| Drain & Sewer | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/drain-sewer |
+| Water Heaters | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/water-heaters |
+| Inquiry | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/service-request |
+| Contact | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/contact |
+| Disclosure | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/disclosure |
+| Resources | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/blog |
+| Sitemap | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/sitemap.xml |
+| Database health | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/api/health |
+| Admin dashboard | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/admin |
 
