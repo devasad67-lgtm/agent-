@@ -224,3 +224,30 @@ model RateBucket {
   expiresAt DateTime
   @@index([expiresAt])
 }
+
+model PostalZip {
+  zip     String @db.VarChar(5)
+  state   String @db.VarChar(2)
+  city    String
+  cityKey String
+  @@id([zip, state, cityKey])
+  @@index([state, zip, cityKey])
+  @@index([cityKey(ops: raw("text_pattern_ops")), state, zip])
+  @@index([zip(ops: raw("varchar_pattern_ops"))])
+}
+
+model ZipArea {
+  zip String @id @db.VarChar(5)
+}
+
+model UsageBucket {
+  hour    DateTime
+  event   String
+  country String @db.VarChar(2)
+  source  String
+  device  String
+  path    String
+  count   Int @default(1)
+  @@id([hour, event, country, source, device, path])
+  @@index([event, hour])
+}

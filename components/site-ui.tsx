@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, CircleCheck, Droplets, Flame, House, MapPin, WashingMachine, Wind, Wrench } from 'lucide-react';
+import { ArrowRight, CircleCheck, Droplets, Flame, House, Phone, WashingMachine, Wind, Wrench } from 'lucide-react';
 import type { Category } from '@prisma/client';
 import { categories, settings } from '@/lib/site';
 import { PrivacyButton } from './tracking';
+import { plumbingPhoneLabel } from '@/lib/plumbing';
 export const icons = {wrench:Wrench, appliance:WashingMachine,hvac:Wind,drain:Droplets,heater:Flame,home:House};
 export function Icon({name}:{name:string}) {
   const Graphic=icons[name as keyof typeof icons] || House;
@@ -14,12 +15,12 @@ export function Brand({name}:{name:string}) {
 }
 export async function Header() {
   const config=await settings();
-  return <><div className="top"><div className="wrap top-inner"><span><MapPin size={14}/> For U.S. homeowners</span><Link href="/disclosure">Independent referral platform <ArrowRight size={13}/></Link></div></div>
+  return <><div className="top"><div className="wrap top-inner"><span><Phone size={14} aria-hidden/> <strong className="referral-number">{plumbingPhoneLabel}</strong><span className="phone-top-note">Plumbing referrals</span></span><Link href="/disclosure">Independent referral platform <ArrowRight size={13}/></Link></div></div>
     <header className="header"><div className="wrap nav"><Brand name={config.brand}/><nav aria-label="Main navigation"><Link href="/#services">Plumbing</Link><Link href="/how-it-works">How it works</Link><Link href="/blog">Resources</Link><Link href="/contact">Contact</Link></nav><Link className="button nav-cta" href="/#availability">Check your ZIP <ArrowRight size={17}/></Link></div></header></>;
 }
 export async function Footer() {
   const [config,list]=await Promise.all([settings(),categories()]);
-  return <footer><div className="wrap footer-grid"><div><Brand name={config.brand}/><p>{config.disclosure}</p></div><div><h2>Services</h2>{list.map(item=><Link key={item.slug} href={'/services/'+item.slug}>{item.name}</Link>)}</div><div><h2>Resources</h2><Link href="/about">About us</Link><Link href="/how-it-works">How it works</Link><Link href="/blog">Guides and articles</Link><Link href="/faq">FAQs</Link><Link href="/contact">Contact us</Link></div><div><h2>Policies</h2><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of use</Link><Link href="/disclosure">Referral disclosure</Link><PrivacyButton/></div></div><div className="wrap footer-bottom">© {new Date().getFullYear()} {config.brand}</div></footer>;
+  return <footer><div className="wrap footer-grid"><div><Brand name={config.brand}/><p>{config.disclosure}</p><p><strong className="referral-number">{plumbingPhoneLabel}</strong></p><Link href="/#availability">Check availability to call</Link></div><div><h2>Services</h2>{list.map(item=><Link key={item.slug} href={'/services/'+item.slug}>{item.name}</Link>)}</div><div><h2>Resources</h2><Link href="/about">About us</Link><Link href="/how-it-works">How it works</Link><Link href="/blog">Guides and articles</Link><Link href="/zip-directory">U.S. ZIP directory</Link><Link href="/faq">FAQs</Link><Link href="/contact">Contact us</Link></div><div><h2>Policies</h2><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of use</Link><Link href="/disclosure">Referral disclosure</Link><PrivacyButton/></div></div><div className="wrap footer-bottom">© {new Date().getFullYear()} {config.brand}</div></footer>;
 }
 export function ServiceCard({item}:{item:Category}) {
   return <Link className="service-card" href={'/services/'+item.slug}><span className={'service-icon '+item.icon}><Icon name={item.icon}/></span><span className="card-arrow"><ArrowRight size={19}/></span><h3>{item.name}</h3><p>{item.description}</p></Link>;

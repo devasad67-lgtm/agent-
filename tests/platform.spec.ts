@@ -97,7 +97,7 @@ test('home ZIP checker shows the call number only for eligible referrals',async(
     await check.click();
     await expect(page.locator('.zip-result a')).toHaveAttribute('href','tel:+18333531750');
     await expect(page.locator('.mobile-referral a')).toHaveAttribute('href','tel:+18333531750');
-    await expect(page.locator('.zip-result a')).toHaveAccessibleName('Call for Plumbing Assistance +1 (833) 353-1750');
+    await expect(page.locator('.zip-result a')).toHaveAccessibleName('Call Now +1 (833) 353-1750');
     const call=page.locator('.zip-result a');
     await call.evaluate(link=>link.addEventListener('click',event=>event.preventDefault(),{once:true}));
     await call.click();
@@ -147,6 +147,48 @@ test('homepage respects staff-edited headline and SEO description',async({page})
   } finally {
     await db.$transaction(original.map(({key,value})=>db.setting.update({where:{key},data:{value}})));
   }
+});
+
+test('postal lookup preserves leading zeros and searches by city or state',async({page,request})=>{
+  await db.postalZip.upsert({
+    where:{zip_state_cityKey:{zip:'02139',state:'MA',cityKey:'cambridge'}},
+    create:{zip:'02139',state:'MA',cityKey:'cambridge',city:'Cambridge'},update:{},
+  });
+  await db.zipArea.upsert({where:{zip:'02139'},create:{zip:'02139'},update:{}});
+  const expected={zip:'02139',state:'MA',city:'Cambridge'};
+  for(const args of ['q=02139','q=Cambridge','state=MA']){
+    const response=await request.get('/api/zip-directory?'+args);
+    expect(response.ok()).toBe(true);
+    expect((await response.json()).matches).toContainEqual(expected);
+  }
+  expect((await request.get('/api/zip-directory?q=2')).status()).toBe(400);
+  expect((await request.get('/api/zip-directory?state=ZZ')).status()).toBe(400);
+  await page.setViewportSize({width:320,height:844});
+  await page.goto('/zip-directory');
+  await page.getByRole('searchbox',{name:'ZIP code or city'}).fill('0213');
+  await expect(page.getByRole('list',{name:'ZIP directory results'})).toContainText('02139');
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('anonymous and employee analytics access is blocked and amounts require consent',async({page,request})=>{
+  const origin='http://localhost:3100';
+  const data={event:'page_view',path:'/zip-directory',source:'direct',sessionStart:true};
+  expect((await request.post('/api/analytics',{headers:{origin},data})).status()).toBe(403);
+  const args={headers:{origin,cookie:'connect_usage=1','x-connect-country':'US'},data};
+  expect((await request.post('/api/analytics',{...args,data:{...data,zip:'02139'}})).status()).toBe(400);
+  expect((await request.post('/api/analytics',args)).status()).toBe(204);
+  expect((await request.get('/admin/traffic-analytics',{maxRedirects:0})).status()).toBe(307);
+  await signIn(page,employeeEmail);
+  await page.goto('/admin/traffic-analytics');
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await signIn(page,adminEmail);
+  await page.goto('/admin/traffic-analytics?period=today');
+  await expect(page.getByRole('heading',{name:'Traffic & Analytics'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Sessions by country'}).locator('..')).toContainText('United States');
+  await expect(page.getByText('Google search clicks',{exact:true}).locator('..')).toContainText('Unavailable');
+  await expect(page.getByText('Unique visitors',{exact:true}).locator('..')).toContainText('Unavailable');
 });
 
 test('mobile layout and consented service inquiry reach PostgreSQL',async({page})=>{

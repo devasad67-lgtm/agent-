@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 
 type GoogleTag = (...values:unknown[])=>void;
@@ -13,8 +13,12 @@ const saved = () => { try {return localStorage.getItem(consentKey)||'';} catch {
 const server = () => '';
 function choose(value:string) {
   try {localStorage.setItem(consentKey,value);} catch {}
+  setUsageConsent(value==='yes');
   window.gtag?.('consent','update',{analytics_storage:value==='yes'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   window.dispatchEvent(new Event('connect-consent'));
+}
+function setUsageConsent(allowed:boolean) {
+  document.cookie='connect_usage=1; Path=/; SameSite=Lax; Max-Age='+(allowed?31536000:0)+(location.protocol==='https:'?'; Secure':'');
 }
 export function marketingFields() {
   try {
@@ -36,14 +40,44 @@ export function marketingFields() {
   } catch {return {};}
 }
 export function event(name:string,details:Record<string,string>={}) {
-  if(saved()==='yes') window.gtag?.('event',name,details);
+  if(saved()!=='yes') return;
+  window.gtag?.('event',name,details);
+  if(['call_click','zip_search','zip_eligible','inquiry_submit'].includes(name)) recordUsage(name,location.pathname);
+}
+
+function recordUsage(event:string,path:string,sessionStart=false) {
+  const {utm_source:tag,referrer}=marketingFields();
+  const channels=['google','bing','facebook','instagram','tiktok','youtube','reddit'];
+  let source='direct';
+  if(tag) source=channels.includes(tag.toLowerCase())?tag.toLowerCase():'other_campaign';
+  else if(referrer) {
+    let host='';
+    try {host=new URL(referrer).hostname;} catch {}
+    if(/(^|\.)google\.com$/.test(host)) source='google';
+    else if(/(^|\.)bing\.com$/.test(host)) source='bing';
+    else if(/(^|\.)(duckduckgo\.com|yahoo\.com)$/.test(host)) source='other_search';
+    else source=channels.find(name=>host===name+'.com'||host.endsWith('.'+name+'.com'))||'other_referral';
+  }
+  void fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,path,source,sessionStart}),keepalive:true}).catch(()=>{});
 }
 export function Tracking({id}:{id:string}) {
   const path=usePathname();
   const choice=useSyncExternalStore(listen,saved,server);
+  const lastPage=useRef('');
   useEffect(()=>{marketingFields();},[path]);
   useEffect(()=>{
-    if(choice!=='yes'||!/^G-[A-Z0-9]+$/.test(id)) return;
+    if(choice!=='yes') return;
+    setUsageConsent(true);
+    if(lastPage.current!==path){
+      lastPage.current=path;
+      let sessionStart=false;
+      try {
+        sessionStart=!sessionStorage.getItem('connect-measured-tab');
+        sessionStorage.setItem('connect-measured-tab','1');
+      }catch{}
+      recordUsage('page_view',path,sessionStart);
+    }
+    if(!/^G-[A-Z0-9]+$/.test(id)) return;
     if(!window.gtag){
       window.dataLayer=window.dataLayer||[];
       window.gtag=function(){
@@ -61,7 +95,7 @@ export function Tracking({id}:{id:string}) {
     }
     event('page_view',{page_location:location.origin+path,page_referrer:''});
   },[choice,id,path]);
-  return id && !choice ? <aside aria-label="Analytics preferences" className="privacy-banner"><div><strong>Optional analytics</strong><p>Allow anonymous usage measurements to help improve this site.</p></div><button className="button secondary" onClick={()=>choose('no')}>Decline</button><button className="button" onClick={()=>choose('yes')}>Allow</button></aside>:null;
+  return !choice ? <aside aria-label="Analytics preferences" className="privacy-banner"><div><strong>Optional analytics</strong><p>Allow usage measurements to help improve this site.</p></div><button className="button secondary" onClick={()=>choose('no')}>Decline</button><button className="button" onClick={()=>choose('yes')}>Allow</button></aside>:null;
 }
 export function PrivacyButton() {
   const choice=useSyncExternalStore(listen,saved,server);

@@ -86,6 +86,11 @@
 .zip-fallback { color: var(--yellow); font-size: .9rem; text-decoration: underline; }
 .eligible-call strong { display: block; white-space: nowrap; }
 .eligible-call svg { flex-shrink: 0; }
+.referral-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.availability-copy .referral-number { color: var(--yellow); }
+.mobile-referral strong { display: block; }
+.zip-directory-results { list-style: none; padding: 0; margin: 10px 0 0; }
+.zip-directory-results li { display: flex; gap: 15px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .guide-links { list-style: disc; padding-left: 22px; margin-bottom: 16px; }
 .guide-links a { color: var(--deep); text-decoration: underline; }
 .plumbing-hero .availability-section, .service-aside .availability-section, .reading .availability-section { padding-block: 18px 0; }
@@ -117,6 +122,7 @@
   .plumbing-topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
+  .phone-top-note { display: none; }
   .plumbing-hero-grid, .plumbing-advice, .availability-card { grid-template-columns: 1fr; gap: 21px; }
   .plumbing-hero h1 { font-size: clamp(2.55rem, 9.2vw, 4.25rem); }
   .plumbing-hero-photo { aspect-ratio: 1.6; }

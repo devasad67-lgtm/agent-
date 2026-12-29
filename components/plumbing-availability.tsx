@@ -16,7 +16,7 @@ export function PlumbingAvailability({items,sticky=false}:{items:{slug:string;na
   const [state,submit,pending]=useActionState(async (previous:Check,form:FormData):Promise<Check> => {
     const submittedRevision = Number(form.get('revision'));
     const service = String(form.get('category'));
-    event('zip_check',{service});
+    event('zip_search',{service});
     for (const [key,value] of Object.entries(marketingFields())) form.set(key,value);
     const result = await checkPlumbingAvailability(previous,form);
     if(result.availability) event(result.availability==='eligible'?'zip_eligible':'zip_unavailable',{service});
@@ -41,7 +41,7 @@ export function PlumbingAvailability({items,sticky=false}:{items:{slug:string;na
         <div className="availability-copy">
           <div className="plumbing-kicker"><MapPin size={16} aria-hidden/> Service availability</div>
           <h2 id="availability-title">Check for a plumbing referral</h2>
-          <p>Availability depends on your ZIP code, service, and campaign hours.</p>
+          <p><strong className="referral-number">{plumbingPhoneLabel}</strong> · Check your ZIP for an eligible phone referral.</p>
         </div>
         <div className="availability-panel">
           {items.length > 0 ? <form action={submit} className="zip-form">
@@ -54,14 +54,14 @@ export function PlumbingAvailability({items,sticky=false}:{items:{slug:string;na
             {result?.message && <p>{result.message}</p>}
             {result?.disclosure && <p>{result.disclosure}</p>}
             {result?.availability==='unavailable' && <Link className="zip-fallback" href={'/service-request?'+new URLSearchParams({service:category})}>Send a service inquiry</Link>}
-            {phone && <a className="button eligible-call" href={'tel:'+phone} onClick={trackCall}><Phone size={17} aria-hidden/><span>Call for Plumbing Assistance <strong>{plumbingPhoneLabel}</strong></span></a>}
+            {phone && <a className="button eligible-call" href={'tel:'+phone} onClick={trackCall}><Phone size={17} aria-hidden/><span>Call Now <strong>{plumbingPhoneLabel}</strong></span></a>}
           </div>
         </div>
       </div>
     </section>
     {sticky && <div className="mobile-referral">
-      {phone ? <a className="button eligible-call" href={'tel:'+phone} onClick={trackCall}><Phone size={18} aria-hidden/><span>Call for Plumbing Assistance <strong>{plumbingPhoneLabel}</strong></span></a> :
-        <Link className="button" href="#availability"><MapPin size={18} aria-hidden/> Check your ZIP code</Link>}
+      {phone ? <a className="button eligible-call" href={'tel:'+phone} onClick={trackCall}><Phone size={18} aria-hidden/><span>Call Now <strong>{plumbingPhoneLabel}</strong></span></a> :
+        <Link className="button" href="#availability"><MapPin size={18} aria-hidden/><span>Check your ZIP code <strong className="referral-number">{plumbingPhoneLabel}</strong></span></Link>}
     </div>}
   </>;
 }

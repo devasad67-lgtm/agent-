@@ -8,7 +8,7 @@ import { PlumbingAvailability } from '@/components/plumbing-availability';
 import { ServiceCard } from '@/components/site-ui';
 import { metadata as seo, plumbingImage } from '@/lib/metadata';
 import { StructuredData } from '@/components/structured-data';
-import { plumbingReferralCategories, plumbingTitle } from '@/lib/plumbing';
+import { plumbingPhoneLabel, plumbingReferralCategories, plumbingTitle } from '@/lib/plumbing';
 import { categories, homeCopy, origin } from '@/lib/site';
 
 export async function generateMetadata(){
@@ -101,6 +101,7 @@ export default async function Home(){
           <li>For an isolated slow drain or leak, note which fixtures are affected and when the problem happens.</li>
         </ul>
         <Link href="/blog/emergency-plumbing" className="text-link">Read the emergency plumbing guide <ArrowRight size={17} aria-hidden/></Link>
+        <p className="disclosure"><strong className="referral-number">{plumbingPhoneLabel}</strong> · <Link href="#availability" className="text-link">Check for a phone referral</Link></p>
       </article>
       <div className="plumbing-faq">
         <h2>Plumbing referral FAQs</h2>
