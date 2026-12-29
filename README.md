@@ -42,6 +42,8 @@ NEXT_STANDALONE=1 npm run build
 deploy/prisma/node_modules/.bin/prisma deploy --config deploy/prisma/config.mjs
 ```
 
+For a prebuilt standalone release extracted with Bun, stage `public/` and `.next/static/` alongside the standalone server. Archive the staged files with GNU tar's `--dereference --hard-dereference` flags so both copies of the Prisma runtime are stored as ordinary files. Smoke-test the packaged release against `/api/health` and `/` after publishing.
+
 The existing production URLs are recorded in the [public URL worksheet](verification/urls.md). For changes to this deployment, use the existing `usa-home-services-connect` project and `homeservices` database.
 
 The **Production health** workflow probes the public `/api/health` route from GitHub Actions every ten minutes and on manual dispatch. It requires an HTTP 200 response and a healthy JSON status. GitHub may delay scheduled runs and disables schedules in inactive public repositories after 60 days. The probe can reach an idle Prisma instance on demand. [GitHub workflow management](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) · [Prisma idle scaling](https://www.prisma.io/docs/compute/keeping-instances-awake)
