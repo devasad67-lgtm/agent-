@@ -8,6 +8,12 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
+[[redirects]]
+  from = "https://main--usa-home-services-connect.netlify.app/*"
+  to = "https://usa-home-services-connect.netlify.app/:splat"
+  status = 301
+  force = true
+
 [context.deploy-preview.environment]
   SITE_INDEXING_DISABLED = "1"
 

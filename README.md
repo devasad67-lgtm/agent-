@@ -27,7 +27,13 @@ The admin command prompts for a hidden password, requires at least 14 characters
 
 For a persistent production deployment, choose a paid or otherwise durable PostgreSQL plan with backups and a web tier that meets your uptime needs. Render's free web service sleeps after 15 idle minutes and shares a workspace allowance of 750 instance hours per month. Free PostgreSQL has 1 GB, becomes inaccessible after 30 days, and is deleted after a further 14 days unless upgraded. Charges may apply to paid instances or usage beyond included allowances. Review the live plan and any charges before applying paid changes. [Free instance limits](https://render.com/docs/free), [Render pricing](https://render.com/pricing), [Blueprint reference](https://render.com/docs/blueprint-spec).
 
-## Production on Prisma Free
+## Netlify production and Prisma Postgres
+
+Production runs at [USA Home Services Connect](https://usa-home-services-connect.netlify.app/) on Netlify Free. It uses the existing Prisma Postgres database. Link a clean checkout to the existing project and deploy with `netlify deploy --remote --prod`. The Netlify Next.js adapter in `netlify.toml` packages server routes and server actions. Use production-context environment settings for the pooled `DATABASE_URL`, `RATE_LIMIT_SECRET`, and canonical `SITE_URL`. Keep production credentials in host settings and out of all checkout and preview environments.
+
+The **Production health** GitHub workflow checks the canonical public `/api/health` endpoint every ten minutes and on manual dispatch. It requires HTTP 200 and a healthy JSON response. GitHub may delay scheduled jobs and disables schedules in inactive public repositories after 60 days. [GitHub workflow management](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)
+
+## Prisma Compute rollback environment
 
 Prisma Compute and Prisma Postgres can host the existing Next.js server and database under a Prisma Free workspace. Confirm that the target workspace is on Free before provisioning. Build from a clean checkout without local .env files because Next.js may copy them into the standalone artifact. Set `NEXT_STANDALONE=1` in the deployment shell before building for Compute. The Render build continues to use Next.js's standard output.
 
@@ -46,9 +52,7 @@ For a prebuilt standalone release extracted with Bun, stage `public/` and `.next
 
 The existing production URLs are recorded in the [public URL worksheet](verification/urls.md). For changes to this deployment, use the existing `usa-home-services-connect` project and `homeservices` database.
 
-The **Production health** workflow probes the public `/api/health` route from GitHub Actions every ten minutes and on manual dispatch. It requires an HTTP 200 response and a healthy JSON status. GitHub may delay scheduled runs and disables schedules in inactive public repositories after 60 days. The probe can reach an idle Prisma instance on demand. [GitHub workflow management](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) · [Prisma idle scaling](https://www.prisma.io/docs/compute/keeping-instances-awake)
-
-To create the first permanent administrator, obtain a direct TLS connection URL for `homeservices` from the Prisma Console. In a trusted terminal with this repository checked out, run `npm ci --include=dev` and `npx prisma generate --config prisma7.config.ts`. Set `DATABASE_URL` to the direct URL for that terminal session, then run `npm run admin:create -- owner@example.com "Site administrator"` with your email. Enter a unique password of at least 14 characters at the hidden prompt. Clear `DATABASE_URL` from the terminal and open the [admin dashboard](https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/admin) to sign in.
+To create the first permanent administrator, obtain a direct TLS connection URL for `homeservices` from the Prisma Console. In a trusted terminal with this repository checked out, run `npm ci --include=dev` and `npx prisma generate --config prisma7.config.ts`. Set `DATABASE_URL` to the direct URL for that terminal session, then run `npm run admin:create -- owner@example.com "Site administrator"` with your email. Enter a unique password of at least 14 characters at the hidden prompt. Clear `DATABASE_URL` from the terminal and open the [admin dashboard](https://usa-home-services-connect.netlify.app/admin) to sign in.
 
 ## Environment
 
@@ -61,6 +65,7 @@ To create the first permanent administrator, obtain a direct TLS connection URL 
 | TRUST_PROXY | Set true only behind an ingress that appends the actual peer to X-Forwarded-For. Leave false for local development. In that mode, unauthenticated rate limits share a bucket. |
 | GA_MEASUREMENT_ID | Optional GA4 measurement ID. The browser loads GA after opt-in on public pages. |
 | GOOGLE_SITE_VERIFICATION | Optional Search Console HTML-tag verification value. |
+| BING_SITE_VERIFICATION | Optional Bing Webmaster Tools HTML-tag verification value. |
 | PORT | Render provides this for the web service. |
 | TEST_DATABASE_URL | Disposable PostgreSQL database ending in _test, used solely by Playwright. |
 | INITIAL_ADMIN_PASSWORD | Optional one-time secret for noninteractive account creation. Remove it after use. |

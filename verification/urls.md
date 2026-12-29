@@ -4,17 +4,17 @@ The following destinations were verified over HTTPS on December 27, 2026.
 
 | Destination | Public URL |
 |---|---|
-| Home | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/ |
-| Plumbing | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/plumbing |
-| Appliance Repair | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/appliance-repair |
-| Heating & Cooling | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/hvac |
-| Drain & Sewer | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/drain-sewer |
-| Water Heaters | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/services/water-heaters |
-| Inquiry | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/service-request |
-| Contact | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/contact |
-| Disclosure | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/disclosure |
-| Resources | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/blog |
-| Sitemap | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/sitemap.xml |
-| Database health | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/api/health |
-| Admin dashboard | https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/admin |
+| Home | https://usa-home-services-connect.netlify.app/ |
+| Plumbing | https://usa-home-services-connect.netlify.app/services/plumbing |
+| Appliance Repair | https://usa-home-services-connect.netlify.app/services/appliance-repair |
+| Heating & Cooling | https://usa-home-services-connect.netlify.app/services/hvac |
+| Drain & Sewer | https://usa-home-services-connect.netlify.app/services/drain-sewer |
+| Water Heaters | https://usa-home-services-connect.netlify.app/services/water-heaters |
+| Inquiry | https://usa-home-services-connect.netlify.app/service-request |
+| Contact | https://usa-home-services-connect.netlify.app/contact |
+| Disclosure | https://usa-home-services-connect.netlify.app/disclosure |
+| Resources | https://usa-home-services-connect.netlify.app/blog |
+| Sitemap | https://usa-home-services-connect.netlify.app/sitemap.xml |
+| Database health | https://usa-home-services-connect.netlify.app/api/health |
+| Admin dashboard | https://usa-home-services-connect.netlify.app/admin |
 
