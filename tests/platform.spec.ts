@@ -98,6 +98,21 @@ test('home ZIP checker shows the call number only for eligible referrals',async(
     await db.trackingNumber.delete({where:{id:number.id}});
   }
 });
+test('homepage respects staff-edited headline and SEO description',async({page})=>{
+  const original=await db.setting.findMany({where:{key:{in:['tagline','description']}}});
+  try {
+    await db.$transaction([
+      db.setting.update({where:{key:'tagline'},data:{value:'A custom plumbing headline'}}),
+      db.setting.update({where:{key:'description'},data:{value:'A custom SEO description for plumbing referrals.'}}),
+    ]);
+    await page.goto('/');
+    await expect(page.getByRole('heading',{level:1})).toHaveText('A custom plumbing headline');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content','A custom SEO description for plumbing referrals.');
+  } finally {
+    await db.$transaction(original.map(({key,value})=>db.setting.update({where:{key},data:{value}})));
+  }
+});
+
 test('mobile layout and consented service inquiry reach PostgreSQL',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');

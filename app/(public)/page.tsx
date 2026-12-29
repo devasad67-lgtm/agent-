@@ -7,12 +7,15 @@ import {
 import { PlumbingAvailability } from '@/components/plumbing-availability';
 import { ServiceCard } from '@/components/site-ui';
 import { metadata as seo } from '@/lib/metadata';
-import { plumbingDescription, plumbingReferralCategories, plumbingTitle } from '@/lib/plumbing';
-import { categories, origin, settings } from '@/lib/site';
+import { plumbingReferralCategories, plumbingTitle } from '@/lib/plumbing';
+import { categories, homeCopy, origin } from '@/lib/site';
 
-export const metadata = seo(plumbingTitle,plumbingDescription,'/',{
-  url:'/plumbing-hero.webp',alt:'Illustration of a plumber working beneath a kitchen sink',
-});
+export async function generateMetadata(){
+  const {description}=await homeCopy();
+  return seo(plumbingTitle,description,'/',{
+    url:'/plumbing-hero.webp',alt:'Illustration of a plumber working beneath a kitchen sink',
+  });
+}
 
 const topics = [
   {Icon:Siren,title:'Emergency plumbing',copy:'Start with what’s urgent if water is spreading or fixtures are backing up.',href:'#urgent'},
@@ -41,14 +44,14 @@ const questions = [
 ];
 
 export default async function Home(){
-  const [list,config]=await Promise.all([categories(),settings()]);
+  const [list,copy]=await Promise.all([categories(),homeCopy()]);
   const referralChoices=list.filter(item=>plumbingReferralCategories.some(slug=>slug===item.slug));
   const data=JSON.stringify({
     '@context':'https://schema.org',
     '@type':'WebSite',
-    name:config.brand,
+    name:copy.brand,
     url:origin()+'/',
-    description:plumbingDescription,
+    description:copy.description,
   }).replace(/</g,'\\u003c');
 
   return <>
@@ -57,8 +60,8 @@ export default async function Home(){
       <div className="wrap plumbing-hero-grid">
         <div className="plumbing-hero-copy">
           <div className="plumbing-kicker"><span/> For U.S. homeowners</div>
-          <h1>Plumbing problems?<br/> <em>Find your next step.</em></h1>
-          <p>Your pipes shouldn’t have a more exciting life than you. Get practical advice for leaks, clogs, and cold showers, and check for a referral in your ZIP code.</p>
+          <h1>{copy.tagline || <>Plumbing problems?<br/> <em>Find your next step.</em></>}</h1>
+          <p>{copy.intro}</p>
           <div className="hero-actions">
             <Link className="button" href="#availability">Check availability <ArrowRight size={19} aria-hidden/></Link>
             <Link className="button secondary" href="#services">Explore plumbing topics <ArrowDown size={17} aria-hidden/></Link>
