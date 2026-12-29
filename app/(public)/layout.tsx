@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Footer, Header } from '@/components/site-ui';
 import { Tracking } from '@/components/tracking';
 import { origin,settings } from '@/lib/site';
+import './plumbing.css';
 export const dynamic='force-dynamic';
 export async function generateMetadata():Promise<Metadata>{
   const config=await settings();
@@ -12,6 +13,6 @@ export async function generateMetadata():Promise<Metadata>{
   };
 }
 export default function PublicLayout({children}:{children:React.ReactNode}){
-  return <><Header/><main id="main">{children}</main><Footer/><Suspense><Tracking id={process.env.GA_MEASUREMENT_ID||''}/></Suspense></>;
+  return <div className="public-site"><Header/><main id="main">{children}</main><Footer/><Suspense><Tracking id={process.env.GA_MEASUREMENT_ID||''}/></Suspense></div>;
 }
 

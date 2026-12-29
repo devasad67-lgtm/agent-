@@ -29,9 +29,10 @@ export function inHours(hours: string, timezone: string, now = new Date()) {
     return day === parts.weekday && time >= start && time < end;
   });
 }
-export async function callOptions(categoryId: string, landingId: string | null, code: string, source: string, zip?: string) {
+export async function callOptions(categoryId: string, landingId: string | null, code: string, source: string, zip?: string, phone?: string) {
   const where: Prisma.AssignmentWhereInput = {
     ...eligible, campaign:{...eligible.campaign,categoryId},
+    number:{...eligible.number,...(phone ? {phone} : {})},
     ...(code ? {linkCode:code, ...(landingId ? {landingId} : {})} : {employeeId:null,landingId}),
   };
   const candidates = await db.assignment.findMany({where,include:{campaign:{include:{network:true}},number:true},orderBy:[{startedAt:'desc'},{id:'asc'}]});

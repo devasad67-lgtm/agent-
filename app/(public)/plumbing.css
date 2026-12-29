@@ -1,0 +1,128 @@
+.public-site {
+  --navy: #0b1b31;
+  --ink: #142743;
+  --teal: #234a70;
+  --deep: #174372;
+  --muted: #52647a;
+  --line: #dce5ee;
+  --wash: #f2f6fb;
+  --yellow: #ffce53;
+}
+
+.public-site .top svg,
+.public-site .footer-grid .brand small { color: var(--yellow); }
+.public-site .footer-grid a:hover { color: var(--yellow); }
+.public-site .button:not(.secondary) { background: var(--yellow); color: var(--navy); }
+.public-site .button:not(.secondary):hover { background: #ffdb7f; }
+.public-site .button.secondary:hover { background: #edf4fb; }
+.public-site footer { background: var(--navy); }
+.public-site :focus-visible { outline-color: #407ac4; }
+
+.plumbing-hero {
+  color: white;
+  background: radial-gradient(ellipse at 78% 0%, #203752, transparent 54%), var(--navy);
+  padding-block: clamp(32px, 6vw, 88px);
+}
+
+.plumbing-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: clamp(30px, 5vw, 70px);
+}
+
+.plumbing-hero-copy { animation: plumbing-fade-in .35s ease-out; }
+@keyframes plumbing-fade-in {
+  from { opacity: .75; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.plumbing-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .76rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.plumbing-kicker span { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+.plumbing-hero .plumbing-kicker, .availability-card .plumbing-kicker { color: var(--yellow); }
+.plumbing-hero h1 { margin-block: 13px 20px; font-size: clamp(2.65rem, 5vw, 5rem); line-height: .99; letter-spacing: -.065em; }
+.plumbing-hero h1 em { color: var(--yellow); font-style: normal; }
+.plumbing-hero-copy > p { max-width: 39ch; color: #dce8f6; font-size: clamp(1rem, 1.5vw, 1.13rem); }
+.plumbing-hero .button.secondary { color: white; border-color: #ffffff66; background: transparent; }
+.plumbing-hero .button.secondary:hover { background: #ffffff19; }
+.plumbing-hero-note { display: inline-flex; gap: 7px; align-items: center; margin-top: 19px; color: #dce8f6; font-size: .83rem; }
+.plumbing-hero-note:hover { text-decoration: underline; }
+.plumbing-hero-note svg { color: var(--yellow); flex: none; }
+
+.plumbing-hero-photo { position: relative; aspect-ratio: 1.32; overflow: hidden; border-radius: clamp(15px, 2.2vw, 28px); background: #b7a394; }
+.plumbing-hero-photo img { object-fit: cover; object-position: 52% 45%; }
+.plumbing-hero-photo span { position: absolute; bottom: 12px; right: 12px; color: white; background: #0b1b31e8; padding: 4px 9px; border-radius: 6px; font-size: .71rem; }
+
+.plumbing-topic-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.plumbing-topic { padding: 18px; min-height: 164px; }
+.plumbing-topic:hover { border-color: #7896b7; box-shadow: 0 10px 22px #12264013; }
+.plumbing-topic .service-icon { color: var(--deep); background: #fff1ca; }
+.plumbing-topic h3 { font-size: 1.13rem; letter-spacing: -.027em; }
+.plumbing-steps { background: var(--wash); }
+.plumbing-steps .steps-grid { padding: 0; list-style: none; }
+.plumbing-steps li { padding: 22px; background: white; border-radius: 14px; border: 1px solid var(--line); }
+.plumbing-steps li p { margin-top: 8px; color: var(--muted); }
+.plumbing-steps li svg { color: var(--deep); }
+
+.availability-section { padding-block: clamp(35px, 6vw, 70px) 4px; scroll-margin-top: 14px; }
+.availability-card { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: clamp(20px, 5vw, 64px); padding: clamp(22px, 4vw, 48px); border-radius: 22px; background: #102641; color: white; }
+.availability-card h2 { margin-block: 9px 10px; }
+.availability-card > div > p { color: #dce8f6; max-width: 48ch; }
+.zip-form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; }
+.zip-form label { display: grid; gap: 5px; font-size: .88rem; font-weight: 700; }
+.zip-form input, .zip-form select { min-height: 44px; font-size: 1rem; }
+.zip-form .button { grid-column: 1 / -1; justify-self: start; }
+.zip-result { display: grid; justify-items: start; gap: 8px; }
+.zip-result:not(:empty) { margin-top: 12px; }
+.zip-result p { color: #e5effb; font-size: .91rem; }
+.mobile-referral { display: none; }
+
+.plumbing-advice { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+.plumbing-tips { padding: clamp(20px, 3vw, 36px); border-radius: 16px; background: #fff7e4; }
+.plumbing-tips .plumbing-kicker { color: #624319; }
+.plumbing-tips h2, .plumbing-faq h2 { font-size: clamp(1.65rem, 3vw, 2.4rem); }
+.plumbing-tips h2 { margin-top: 10px; }
+.plumbing-tips ul { list-style: disc; padding-left: 20px; margin-block: 12px; }
+.plumbing-tips li + li { margin-top: 6px; }
+.plumbing-faq .faq { margin-top: 15px; }
+.plumbing-faq details[open] { background: var(--wash); }
+.plumbing-faq summary { padding-block: 3px; }
+.plumbing-contact { padding-top: 4px; }
+.plumbing-contact .resource-band { padding: clamp(20px, 4vw, 40px); }
+.plumbing-contact-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
+.other-repair-guides { padding-top: 0; }
+.other-repair-guides .section-title { display: block; }
+
+@media (max-width: 1050px) {
+  .plumbing-topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .plumbing-hero-grid, .plumbing-advice, .availability-card { grid-template-columns: 1fr; gap: 21px; }
+  .plumbing-hero h1 { font-size: clamp(2.55rem, 9.2vw, 4.25rem); }
+  .plumbing-hero-photo { aspect-ratio: 1.6; }
+  .plumbing-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .plumbing-topic { padding: 12px; min-height: 0; }
+  .plumbing-topic .card-arrow { right: 11px; top: 17px; }
+  .mobile-referral {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
+    background: #0b1b31f5;
+    padding: 8px 17px calc(8px + env(safe-area-inset-bottom));
+  }
+  .mobile-referral .button { width: 100%; }
+  .public-site:has(.mobile-referral) footer { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .public-site:has(.mobile-referral) .privacy-banner { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plumbing-hero-copy { animation: none; }
+}

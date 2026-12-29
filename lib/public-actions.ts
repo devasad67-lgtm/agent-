@@ -5,6 +5,7 @@ import { db } from './db';
 import { contactConsent, consent } from './content';
 import { attribution, attributedAssignment, callOptions } from './routing';
 import { allow, normalizePhone, sameOrigin, validPhone } from './security';
+import { plumbingPhone, plumbingReferralCategories } from './plumbing';
 
 export type PublicState = { message:string; ok?:boolean; assignment?:string; disclosure?:string; phone?:string };
 const tracking = {
@@ -41,6 +42,28 @@ export async function sendInquiry(_previous:PublicState, form:FormData):Promise<
 }
 
 const callSchema = z.object({category:z.string().max(80), landing:z.string().max(80), zip:z.string().regex(/^\d{5}$/), assignment:z.string().max(80).optional(),...tracking});
+
+const plumbingCheck = z.object({category:z.enum(plumbingReferralCategories), zip:z.string().regex(/^\d{5}$/), ...tracking});
+
+export async function checkPlumbingAvailability(_previous:PublicState, form:FormData):Promise<PublicState> {
+  const hdr = await headers();
+  if (!sameOrigin(hdr) || !(await allow(hdr,'call',30,15))) return {message:'Please try again later.'};
+  const result = plumbingCheck.safeParse(Object.fromEntries(form));
+  if (!result.success) return {message:'Select a service and enter a five-digit ZIP code.'};
+  const data = result.data;
+  const category = await db.category.findFirst({where:{slug:data.category,published:true},select:{id:true}});
+  const source = attribution(data,data.referrer).source;
+  const options = category ? await callOptions(category.id,null,'',source,data.zip,plumbingPhone) : [];
+  const approved = options[0];
+  if (!approved) return {message:'We couldn’t confirm a phone referral for this service and ZIP code right now. You can still send an inquiry.'};
+  return {
+    ok:true,
+    message:'A phone referral is available. Confirm scheduling and costs with the independent provider.',
+    phone:approved.number.phone,
+    disclosure:approved.campaign.network.disclosure,
+  };
+}
+
 export async function requestCall(_previous:PublicState, form:FormData):Promise<PublicState> {
   const hdr = await headers();
   if (!sameOrigin(hdr) || !(await allow(hdr,'call',30,15))) return {message:'Please try again later.'};

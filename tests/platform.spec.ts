@@ -46,7 +46,11 @@ test('public pages, crawl files, navigation and pending phone gating',async({pag
   expect((await request.get('/some-missing-page')).status()).toBe(404);
   expect((await request.get('/api/reports/calls')).status()).toBe(401);
   await page.goto('/');
-  await expect(page.getByRole('heading',{level:1})).toContainText('home repairs');
+  await expect(page.getByRole('heading',{level:1})).toContainText('Plumbing problems?');
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','http://localhost:3100/');
+  await page.getByText('Does checking my ZIP code book a visit?').click();
+  await expect(page.getByText('The check looks for a phone referral.',{exact:false})).toBeVisible();
   await page.getByRole('link',{name:/Appliance Repair/}).first().click();
   await expect(page).toHaveURL(/services\/appliance-repair/);
   await expect(page.getByText(/check phone referral/i)).toHaveCount(0);
@@ -55,6 +59,43 @@ test('public pages, crawl files, navigation and pending phone gating',async({pag
   await expect(page.locator('main a.service-card')).toHaveCount(6);
   const links=await page.locator('main a.service-card').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')!));
   for(const href of links) expect((await request.get(href)).ok(),href).toBeTruthy();
+});
+
+test('home ZIP checker shows the call number only for eligible referrals',async({page})=>{
+  const service=await db.category.findUniqueOrThrow({where:{slug:'plumbing'}});
+  const campaign=await db.campaign.create({data:{
+    name:'Home ZIP QA '+nonce,networkId,categoryId:service.id,approval:'PENDING',
+    active:true,coverage:'02139,902*',hours:'always',sources:'direct',
+  }});
+  const number=await db.trackingNumber.upsert({where:{phone:'+18333531750'},
+    create:{phone:'+18333531750',networkId,active:true},update:{networkId,active:true}});
+  await db.assignment.create({data:{campaignId:campaign.id,numberId:number.id}});
+  try {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/');
+    await page.locator('.mobile-referral').getByRole('link',{name:'Check your ZIP code'}).click();
+    const check=page.getByRole('button',{name:'Check availability'});
+    const zip=page.getByLabel('ZIP code',{exact:true});
+    await zip.fill('02139');
+    await check.click();
+    await expect(page.locator('.zip-result')).toContainText('couldn’t confirm');
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await db.campaign.update({where:{id:campaign.id},data:{approval:'APPROVED'}});
+    await zip.fill('10001');
+    await check.click();
+    await expect(page.locator('.zip-result')).toContainText('couldn’t confirm');
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await zip.fill('90210');
+    await check.click();
+    await expect(page.locator('.zip-result a')).toHaveAttribute('href','tel:+18333531750');
+    await expect(page.locator('.mobile-referral a')).toHaveAttribute('href','tel:+18333531750');
+    await zip.fill('10001');
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  } finally {
+    await db.assignment.deleteMany({where:{campaignId:campaign.id}});
+    await db.campaign.delete({where:{id:campaign.id}});
+    await db.trackingNumber.delete({where:{id:number.id}});
+  }
 });
 test('mobile layout and consented service inquiry reach PostgreSQL',async({page})=>{
   await page.setViewportSize({width:390,height:844});

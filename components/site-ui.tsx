@@ -15,7 +15,7 @@ export function Brand({name}:{name:string}) {
 export async function Header() {
   const config=await settings();
   return <><div className="top"><div className="wrap top-inner"><span><MapPin size={14}/> For U.S. homeowners</span><Link href="/disclosure">Independent referral platform <ArrowRight size={13}/></Link></div></div>
-    <header className="header"><div className="wrap nav"><Brand name={config.brand}/><nav aria-label="Main navigation"><Link href="/#services">Services</Link><Link href="/how-it-works">How it works</Link><Link href="/blog">Resources</Link><Link href="/about">About</Link></nav><Link className="button nav-cta" href="/service-request">Request Service <ArrowRight size={17}/></Link></div></header></>;
+    <header className="header"><div className="wrap nav"><Brand name={config.brand}/><nav aria-label="Main navigation"><Link href="/#services">Plumbing</Link><Link href="/how-it-works">How it works</Link><Link href="/blog">Resources</Link><Link href="/contact">Contact</Link></nav><Link className="button nav-cta" href="/#availability">Check your ZIP <ArrowRight size={17}/></Link></div></header></>;
 }
 export async function Footer() {
   const [config,list]=await Promise.all([settings(),categories()]);
