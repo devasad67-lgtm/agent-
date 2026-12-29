@@ -5,6 +5,9 @@
 [build.environment]
   NODE_VERSION = "24.19.0"
 
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [context.deploy-preview.environment]
   SITE_INDEXING_DISABLED = "1"
 
