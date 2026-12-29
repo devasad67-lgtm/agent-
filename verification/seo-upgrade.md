@@ -43,9 +43,28 @@ Real-user Core Web Vitals, including INP, remain unverified.
 
 ## Hosting and verification
 
-Netlify Free is configured as the replacement-host candidate. It supports Next.js App Router, server actions, route handlers, and commercial sites. Its managed production hostname requires no domain purchase. Monthly credits limit the free service. An authorized Free workspace and production deployment are required to verify the hostname and its response headers. Keep the Prisma Postgres database, configure its existing pooled URL as a Netlify function secret, and set `SITE_URL` to the production hostname. Set the existing rate-limit secret through the host’s secret store. Disable preview access to production data and configure `SITE_INDEXING_DISABLED=1` for other preview hosts. [Netlify Next.js adapter](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) · [Netlify Free commercial use](https://www.netlify.com/solutions/web-applications/) · [Production and preview URLs](https://docs.netlify.com/deploy/deploy-overview/)
+Netlify Free was selected because it supports Next.js App Router, server actions, route handlers, and commercial sites. Its managed production hostname requires no domain purchase. Monthly credits limit the free service. Keep the Prisma Postgres database and store its pooled URL, the rate-limit secret, and the canonical `SITE_URL` in production-context environment settings. Keep production credentials out of preview environments and configure `SITE_INDEXING_DISABLED=1` for other preview hosts. [Netlify Next.js adapter](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) · [Netlify Free commercial use](https://www.netlify.com/solutions/web-applications/) · [Production and preview URLs](https://docs.netlify.com/deploy/deploy-overview/)
 
-Netlify CLI authorization was still pending when the Prisma release was verified. The candidate has not been published. The approved Lead Smart traffic sources, coverage, hours, and tracking-number assignment also remain unverified, so there are no unconditional call links or location pages.
+Netlify authorization was pending when the original Prisma release was verified. See the cutover below for the current production status.
+
+## Netlify cutover · December 29, 2026
+
+Production is [USA Home Services Connect](https://usa-home-services-connect.netlify.app/), deployed from Git `8d5c32e` on Netlify Free using the same Prisma Postgres database. The site did not require a database migration. The [production deploy](https://app.netlify.com/projects/usa-home-services-connect/deploys/6b33cd6a2add78dfd01bb0d5) packages the Next.js server routes using the explicit Netlify adapter. The project’s initial private visibility and the first build’s missing server adapter were corrected before cutover.
+
+- All 29 public sitemap pages returned HTTP 200 without a noindex directive on Netlify. Each used the Netlify canonical host. The crawl found 34 internal link targets and no broken links. The server returned a real 404 for an unknown page.
+- HTTP redirects to HTTPS. The Netlify main branch alias redirects to the canonical site and preserves UTM parameters. The immutable deploy URL and the legacy Prisma host return noindex. Anonymous access to the staff dashboard redirects to login, and staff routes carry noindex.
+- Browser checks passed at 320, 390, 768, and 1440 pixels. Lint, type checking, the production build, and eight isolated play-throughs passed. The call CTA was exercised with a test fixture and without dialing.
+- The Lead Smart network record is inactive and has zero plumbing campaigns. There is no active assignment for +1 (833) 353-1750. The ZIP checker remains visible and the number stays unavailable until a qualifying assignment is verified.
+- Production has no Google Search Console, Bing Webmaster Tools, or GA4 verification or measurement IDs. Search engine submission, indexing requests, genuine-visitor analytics, and affiliate revenue data remain unverified. The [organic acquisition plan](organic-acquisition.md) contains the U.S. intent map, UTM destinations, and the 1,000-visitor objective.
+
+Fresh public Lighthouse 13.9.1 lab results
+
+| Host and device | Performance | Accessibility | Best Practices | SEO | LCP | TBT | CLS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Prisma mobile before cutover | 86 | 100 | 100 | 69 | 1.2 s | 510 ms | 0 |
+| Netlify mobile | 96 | 100 | 100 | 100 | 1.6 s | 180 ms | 0.003 |
+| Prisma desktop before cutover | 99 | 100 | 100 | 69 | 0.4 s | 0 ms | 0 |
+| Netlify desktop | 98 | 100 | 100 | 100 | 0.6 s | 10 ms | 0 |
 
 Before changing the canonical hostname or redirecting the Prisma URL, verify GET headers, the sitemap, the health endpoint, anonymous admin redirection, and the ZIP checker on the candidate. Use the existing database without running migrations for this release. The repository currently includes no new migration.
 

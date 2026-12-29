@@ -13,6 +13,8 @@ The first milestone is 1,000 genuine U.S. visitors. Use a rolling 90-day period 
 
 Published U.S. Google Keyword Planner research found strong near-me intent for general and drain searches and distinct water-heater repair and replacement queries. Drain and sewer had the most distinct terms in that dataset. Treat grouped volumes as estimates. Roto-Rooter organizes results around urgent problems and specific services. Angi organizes its estimates around scope, fees, and repair type. USA Home Services Connect can answer diagnosis and estimate questions in its guides and show referral eligibility where authorized. [U.S. Keyword Planner analysis](https://wrenchandring.com/blog/plumbing-searches-google-data-25-months/) · [Roto-Rooter service pages](https://www.rotorooter.com/plumbing/) · [Angi repair estimates](https://www.angi.com/articles/plumber-cost.htm)
 
+One published Keyword Planner study estimated 135,000 average monthly U.S. searches for its water-heater repair near-me group and 12,100 for its hot-water-heater replacement group. A separate Semrush compilation estimated 201,000 for drain cleaning. These estimates use different methods and are signals for page priority. They are neither site impressions nor traffic forecasts. [Keyword Planner estimates](https://wrenchandring.com/blog/plumber-keywords-100-searches/) · [Semrush compilation](https://www.plumbingwebmasters.com/resources/50-keywords/)
+
 ## Channel destinations and tracking
 
 Use the verified production hostname with these routes. Attach the campaign parameters only after the network approves the source, placement, and relevant landing page. The public pages are the destinations. They use their plain URLs as canonicals.

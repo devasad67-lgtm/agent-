@@ -12,9 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check the public Prisma Compute health endpoint
+      - name: Check the public production health endpoint
         env:
-          HEALTH_URL: https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/api/health
+          HEALTH_URL: https://usa-home-services-connect.netlify.app/api/health
         run: |
           status=$(curl --silent --show-error --max-time 35 --output health.json --write-out '%{http_code}' "$HEALTH_URL")
           echo "Production health returned HTTP $status"

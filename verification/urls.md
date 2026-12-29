@@ -1,6 +1,6 @@
 # Public URL worksheet
 
-The following destinations were verified over HTTPS on December 27, 2026.
+The following destinations were verified over HTTPS on the Netlify production hostname on December 29, 2026.
 
 | Destination | Public URL |
 |---|---|
