@@ -24,6 +24,6 @@ export const homeCopy = cache(async () => {
 });
 export const categories = cache(() => db.category.findMany({ where: { published:true }, orderBy:[{position:'asc'},{name:'asc'}] }));
 export function origin() {
-  return new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').origin;
+  return new URL(process.env.SITE_URL || process.env.URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').origin;
 }
 

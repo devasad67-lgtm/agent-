@@ -6,26 +6,25 @@ import {
 } from 'lucide-react';
 import { PlumbingAvailability } from '@/components/plumbing-availability';
 import { ServiceCard } from '@/components/site-ui';
-import { metadata as seo } from '@/lib/metadata';
+import { metadata as seo, plumbingImage } from '@/lib/metadata';
+import { StructuredData } from '@/components/structured-data';
 import { plumbingReferralCategories, plumbingTitle } from '@/lib/plumbing';
 import { categories, homeCopy, origin } from '@/lib/site';
 
 export async function generateMetadata(){
   const {description}=await homeCopy();
-  return seo(plumbingTitle,description,'/',{
-    url:'/plumbing-hero.webp',alt:'Illustration of a plumber working beneath a kitchen sink',
-  });
+  return seo(plumbingTitle,description,'/',plumbingImage);
 }
 
 const topics = [
-  {Icon:Siren,title:'Emergency plumbing',copy:'Start with what’s urgent if water is spreading or fixtures are backing up.',href:'#urgent'},
+  {Icon:Siren,title:'Emergency plumbing',copy:'Start with what’s urgent if water is spreading or fixtures are backing up.',href:'/blog/emergency-plumbing'},
   {Icon:Waves,title:'Drain cleaning',copy:'Learn what one slow drain or several slow drains can tell you.',href:'/services/drain-sewer'},
   {Icon:Flame,title:'Water heater repair',copy:'Gather clues when the hot water runs out, turns lukewarm, or stops.',href:'/services/water-heaters'},
-  {Icon:Droplet,title:'Leaking pipes',copy:'Note where moisture appears and whether it changes when you use a fixture.',href:'/services/plumbing'},
+  {Icon:Droplet,title:'Leaking pipes',copy:'Note where moisture appears and whether it changes when you use a fixture.',href:'/blog/leak-detection'},
   {Icon:Toilet,title:'Toilet repair',copy:'Listen for unexpected refills and look for water around the base.',href:'/blog/toilet-keeps-running'},
-  {Icon:Utensils,title:'Kitchen plumbing',copy:'Check whether low pressure is limited to the kitchen faucet.',href:'/blog/low-water-pressure'},
-  {Icon:Bath,title:'Bathroom plumbing',copy:'Describe which sink, shower, tub, or toilet is affected.',href:'/services/plumbing'},
-  {Icon:Gauge,title:'Burst pipe repair',copy:'Find your main shutoff before you need it in a hurry.',href:'#urgent'},
+  {Icon:Utensils,title:'Kitchen plumbing',copy:'Learn what to check when the kitchen sink drains slowly.',href:'/blog/kitchen-sink-drainage'},
+  {Icon:Bath,title:'Bathroom plumbing',copy:'Describe which sink, shower, tub, or toilet is affected.',href:'/blog/bathroom-plumbing'},
+  {Icon:Gauge,title:'Burst pipe repair',copy:'Find your main shutoff before you need it in a hurry.',href:'/blog/burst-frozen-pipes'},
   {Icon:Droplets,title:'Sewer line problems',copy:'Multiple backups or gurgling drains may point to a shared line.',href:'/services/drain-sewer'},
   {Icon:Wrench,title:'General plumbing assistance',copy:'Make a short list of symptoms before you reach out.',href:'/services/plumbing'},
 ];
@@ -46,24 +45,22 @@ const questions = [
 export default async function Home(){
   const [list,copy]=await Promise.all([categories(),homeCopy()]);
   const referralChoices=list.filter(item=>plumbingReferralCategories.some(slug=>slug===item.slug));
-  const data=JSON.stringify({
-    '@context':'https://schema.org',
-    '@type':'WebSite',
-    name:copy.brand,
-    url:origin()+'/',
-    description:copy.description,
-  }).replace(/</g,'\\u003c');
+  const url=origin()+'/';
+  const organization=url+'#organization';
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:data}}/>
+    <StructuredData data={{'@context':'https://schema.org','@graph':[
+      {'@type':'Organization','@id':organization,name:copy.brand,url,logo:new URL('/mark.svg',url).href},
+      {'@type':'WebSite','@id':url+'#website',name:copy.brand,url,description:copy.description,inLanguage:'en-US',publisher:{'@id':organization}},
+    ]}}/>
     <section className="plumbing-hero">
       <div className="wrap plumbing-hero-grid">
         <div className="plumbing-hero-copy">
           <div className="plumbing-kicker"><span/> For U.S. homeowners</div>
           <h1>{copy.tagline || <>Plumbing problems?<br/> <em>Find your next step.</em></>}</h1>
           <p>{copy.intro}</p>
+          <PlumbingAvailability items={referralChoices} sticky/>
           <div className="hero-actions">
-            <Link className="button" href="#availability">Check availability <ArrowRight size={19} aria-hidden/></Link>
             <Link className="button secondary" href="#services">Explore plumbing topics <ArrowDown size={17} aria-hidden/></Link>
           </div>
           <Link className="plumbing-hero-note" href="/disclosure"><ShieldCheck size={18} aria-hidden/> Independent plumbing referral service</Link>
@@ -94,8 +91,6 @@ export default async function Home(){
       </div>
     </section>
 
-    <PlumbingAvailability items={referralChoices}/>
-
     <section className="section wrap plumbing-advice">
       <article className="plumbing-tips" id="urgent">
         <div className="plumbing-kicker"><LifeBuoy size={18} aria-hidden/> Helpful plumbing tips</div>
@@ -105,7 +100,7 @@ export default async function Home(){
           <li>Keep clear of standing water near outlets, cords, or electrical equipment.</li>
           <li>For an isolated slow drain or leak, note which fixtures are affected and when the problem happens.</li>
         </ul>
-        <Link href="/blog" className="text-link">Browse homeowner guides <ArrowRight size={17} aria-hidden/></Link>
+        <Link href="/blog/emergency-plumbing" className="text-link">Read the emergency plumbing guide <ArrowRight size={17} aria-hidden/></Link>
       </article>
       <div className="plumbing-faq">
         <h2>Plumbing referral FAQs</h2>

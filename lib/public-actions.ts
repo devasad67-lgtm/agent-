@@ -7,7 +7,7 @@ import { attribution, attributedAssignment, callOptions } from './routing';
 import { allow, normalizePhone, sameOrigin, validPhone } from './security';
 import { plumbingPhone, plumbingReferralCategories } from './plumbing';
 
-export type PublicState = { message:string; ok?:boolean; assignment?:string; disclosure?:string; phone?:string };
+export type PublicState = { message:string; ok?:boolean; assignment?:string; disclosure?:string; phone?:string; availability?:'eligible'|'unavailable' };
 const tracking = {
   utm_source:z.string().max(100).optional(), utm_medium:z.string().max(100).optional(),
   utm_campaign:z.string().max(100).optional(), utm_content:z.string().max(100).optional(),
@@ -43,7 +43,7 @@ export async function sendInquiry(_previous:PublicState, form:FormData):Promise<
 
 const callSchema = z.object({category:z.string().max(80), landing:z.string().max(80), zip:z.string().regex(/^\d{5}$/), assignment:z.string().max(80).optional(),...tracking});
 
-const plumbingCheck = z.object({category:z.enum(plumbingReferralCategories), zip:z.string().regex(/^\d{5}$/), ...tracking});
+const plumbingCheck = z.object({category:z.enum(plumbingReferralCategories), zip:z.string().regex(/^\d{5}$/), assignment:z.string().max(80).optional(), ...tracking});
 
 export async function checkPlumbingAvailability(_previous:PublicState, form:FormData):Promise<PublicState> {
   const hdr = await headers();
@@ -52,12 +52,19 @@ export async function checkPlumbingAvailability(_previous:PublicState, form:Form
   if (!result.success) return {message:'Select a service and enter a five-digit ZIP code.'};
   const data = result.data;
   const category = await db.category.findFirst({where:{slug:data.category,published:true},select:{id:true}});
-  const source = attribution(data,data.referrer).source;
-  const options = category ? await callOptions(category.id,null,'',source,data.zip,plumbingPhone) : [];
-  const approved = options[0];
-  if (!approved) return {message:'We couldn’t confirm a phone referral for this service and ZIP code right now. You can still send an inquiry.'};
+  const details = attribution(data,data.referrer);
+  if(!data.utm_source && /^(?:www\.)?(?:google\.com|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(details.referrer)) details.source='organic';
+  const options = category ? await callOptions(category.id,null,'',details.source,data.zip,plumbingPhone) : [];
+  const approved = data.assignment?options.find(option=>option.id===data.assignment):options[0];
+  if (!approved || !category) return {availability:'unavailable',message:'We couldn’t confirm a phone referral for this service and ZIP code right now.'};
+  if(data.assignment) {
+    await db.traffic.create({data:{kind:'CALL_CLICK',categoryId:category.id,campaignId:approved.campaignId,assignmentId:approved.id,...details}});
+    return {ok:true,message:'Call-button click recorded.'};
+  }
   return {
     ok:true,
+    availability:'eligible',
+    assignment:approved.id,
     message:'A phone referral is available. Confirm scheduling and costs with the independent provider.',
     phone:approved.number.phone,
     disclosure:approved.campaign.network.disclosure,

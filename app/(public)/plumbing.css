@@ -83,6 +83,16 @@
 .zip-result { display: grid; justify-items: start; gap: 8px; }
 .zip-result:not(:empty) { margin-top: 12px; }
 .zip-result p { color: #e5effb; font-size: .91rem; }
+.zip-fallback { color: var(--yellow); font-size: .9rem; text-decoration: underline; }
+.guide-links { list-style: disc; padding-left: 22px; margin-bottom: 16px; }
+.guide-links a { color: var(--deep); text-decoration: underline; }
+.plumbing-hero .availability-section, .service-aside .availability-section, .reading .availability-section { padding-block: 18px 0; }
+.plumbing-hero .availability-card, .service-aside .availability-card, .reading .availability-card { grid-template-columns: 1fr; gap: 12px; padding: 16px; border: 1px solid #ffffff38; border-radius: 14px; }
+.availability-copy h2, .reading .availability-copy h2 { margin: 5px 0; font-size: 1.28rem; }
+.availability-copy p { font-size: .86rem; }
+.availability-card .plumbing-kicker { letter-spacing: .08em; }
+.zip-form label:only-of-type { grid-column: 1/-1; }
+.service-aside .availability-section { padding-top: 0; }
 .mobile-referral { display: none; }
 
 .plumbing-advice { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }

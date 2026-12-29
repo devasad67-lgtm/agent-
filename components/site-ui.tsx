@@ -19,13 +19,13 @@ export async function Header() {
 }
 export async function Footer() {
   const [config,list]=await Promise.all([settings(),categories()]);
-  return <footer><div className="wrap footer-grid"><div><Brand name={config.brand}/><p>{config.disclosure}</p></div><div><h2>Services</h2>{list.map(item=><Link key={item.slug} href={'/services/'+item.slug}>{item.name}</Link>)}</div><div><h2>Resources</h2><Link href="/how-it-works">How it works</Link><Link href="/blog">Guides and articles</Link><Link href="/faq">FAQs</Link><Link href="/contact">Contact us</Link></div><div><h2>Policies</h2><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of use</Link><Link href="/disclosure">Referral disclosure</Link><PrivacyButton/></div></div><div className="wrap footer-bottom">© {new Date().getFullYear()} {config.brand}</div></footer>;
+  return <footer><div className="wrap footer-grid"><div><Brand name={config.brand}/><p>{config.disclosure}</p></div><div><h2>Services</h2>{list.map(item=><Link key={item.slug} href={'/services/'+item.slug}>{item.name}</Link>)}</div><div><h2>Resources</h2><Link href="/about">About us</Link><Link href="/how-it-works">How it works</Link><Link href="/blog">Guides and articles</Link><Link href="/faq">FAQs</Link><Link href="/contact">Contact us</Link></div><div><h2>Policies</h2><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of use</Link><Link href="/disclosure">Referral disclosure</Link><PrivacyButton/></div></div><div className="wrap footer-bottom">© {new Date().getFullYear()} {config.brand}</div></footer>;
 }
 export function ServiceCard({item}:{item:Category}) {
   return <Link className="service-card" href={'/services/'+item.slug}><span className={'service-icon '+item.icon}><Icon name={item.icon}/></span><span className="card-arrow"><ArrowRight size={19}/></span><h3>{item.name}</h3><p>{item.description}</p></Link>;
 }
-export function PageIntro({title,description,label}:{title:string;description:string;label?:string}) {
-  return <section className="page-intro"><div className="wrap"><Link className="breadcrumb" href="/">Home</Link>{label&&<span className="breadcrumb"> / {label}</span>}<h1>{title}</h1><p>{description}</p></div></section>;
+export function PageIntro({title,description,label,parent}:{title:string;description:string;label?:string;parent?:{path:string;name:string}}) {
+  return <section className="page-intro"><div className="wrap"><nav aria-label="Breadcrumb" className="breadcrumb"><Link href="/">Home</Link>{parent?<><span aria-hidden> / </span><Link href={parent.path}>{parent.name}</Link></>:label&&<span> / {label}</span>}</nav><h1>{title}</h1><p>{description}</p></div></section>;
 }
 export function Copy({body}:{body:string}) {
   return <div className="copy">{body.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div>;

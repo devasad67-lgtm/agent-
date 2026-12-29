@@ -20,7 +20,7 @@ export function sameOrigin(headers: Headers) {
   const posted = headers.get('origin');
   const host = headers.get('host');
   if (!posted || !host || headers.get('sec-fetch-site') === 'cross-site') return false;
-  const canonical = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL;
+  const canonical = process.env.SITE_URL || process.env.URL || process.env.RENDER_EXTERNAL_URL;
   try {
     const source = new URL(posted);
     if (canonical) return source.origin === new URL(canonical).origin;

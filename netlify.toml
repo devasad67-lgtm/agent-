@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24.19.0"
+
+[context.deploy-preview.environment]
+  SITE_INDEXING_DISABLED = "1"
+
+[context.branch-deploy.environment]
+  SITE_INDEXING_DISABLED = "1"

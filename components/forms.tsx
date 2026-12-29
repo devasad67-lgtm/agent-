@@ -15,7 +15,7 @@ export function InquiryForm({items,selected='',type='service',code=''}:{items:{s
   const [state,submit,pending]=useActionState(async (previous:PublicState,form:FormData)=>{
     enrich(form);
     const result=await sendInquiry(previous,form);
-    if(result.ok) event('inquiry_submitted',{inquiry_type:type});
+    if(result.ok) event('inquiry_submit',{inquiry_type:type});
     return result;
   },initial);
   if(state.ok) return <div className="notice" role="status"><h2>Thank you</h2><p>{state.message}</p><Link href="/">Return home</Link></div>;
@@ -40,7 +40,7 @@ export function CallForm({category,landing='',code='',source=''}:{category:strin
   const [state,submit,pending]=useActionState(async(previous:PublicState,form:FormData)=>{
     enrich(form);
     const result=await requestCall(previous,form);
-    if(result.phone) event('call_button_click',{service:category});
+    if(result.phone) event('call_click',{service:category});
     return result;
   },initial);
   useEffect(()=>{if(state.phone) window.location.href='tel:'+state.phone;},[state.phone]);

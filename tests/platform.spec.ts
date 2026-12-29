@@ -43,6 +43,9 @@ async function signIn(page:Page,email:string){
 test('public pages, crawl files, navigation and pending phone gating',async({page,request})=>{
   const paths=['/','/about','/how-it-works','/faq','/contact','/privacy','/terms','/disclosure','/service-request','/blog','/services/plumbing','/services/appliance-repair','/services/hvac','/services/drain-sewer','/services/water-heaters','/sitemap.xml','/robots.txt','/api/health'];
   for(const path of paths) expect((await request.get(path)).status(),path).toBe(200);
+  expect((await request.get('/')).headers()['x-robots-tag']).toBeUndefined();
+  expect((await request.get('/login')).headers()['x-robots-tag']).toContain('noindex');
+  expect((await request.get('/admin',{maxRedirects:0})).headers()['x-robots-tag']).toContain('noindex');
   expect((await request.get('/some-missing-page')).status()).toBe(404);
   expect((await request.get('/api/reports/calls')).status()).toBe(401);
   await page.goto('/');
@@ -57,7 +60,7 @@ test('public pages, crawl files, navigation and pending phone gating',async({pag
   await expect(page.getByText(/check phone referral/i)).toHaveCount(0);
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   await page.goto('/blog');
-  await expect(page.locator('main a.service-card')).toHaveCount(6);
+  await expect(page.locator('main a.service-card')).toHaveCount(14);
   const links=await page.locator('main a.service-card').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')!));
   for(const href of links) expect((await request.get(href)).ok(),href).toBeTruthy();
 });
@@ -77,6 +80,10 @@ test('home ZIP checker shows the call number only for eligible referrals',async(
     await page.locator('.mobile-referral').getByRole('link',{name:'Check your ZIP code'}).click();
     const check=page.getByRole('button',{name:'Check availability'});
     const zip=page.getByLabel('ZIP code',{exact:true});
+    await zip.fill('1234');
+    await check.click();
+    expect(await zip.evaluate(input=>(input as HTMLInputElement).validity.patternMismatch)).toBe(true);
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
     await zip.fill('02139');
     await check.click();
     await expect(page.locator('.zip-result')).toContainText('couldn’t confirm');
@@ -90,12 +97,40 @@ test('home ZIP checker shows the call number only for eligible referrals',async(
     await check.click();
     await expect(page.locator('.zip-result a')).toHaveAttribute('href','tel:+18333531750');
     await expect(page.locator('.mobile-referral a')).toHaveAttribute('href','tel:+18333531750');
+    const call=page.locator('.zip-result a');
+    await call.evaluate(link=>link.addEventListener('click',event=>event.preventDefault(),{once:true}));
+    await call.click();
+    await expect.poll(()=>db.traffic.count({where:{campaignId:campaign.id,kind:'CALL_CLICK'}})).toBe(1);
     await zip.fill('10001');
     await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await db.campaign.update({where:{id:campaign.id},data:{active:false}});
+    await zip.fill('90210');
+    await check.click();
+    await expect(page.locator('.zip-result')).toContainText('couldn’t confirm');
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   } finally {
+    await db.traffic.deleteMany({where:{campaignId:campaign.id}});
     await db.assignment.deleteMany({where:{campaignId:campaign.id}});
     await db.campaign.delete({where:{id:campaign.id}});
     await db.trackingNumber.delete({where:{id:number.id}});
+  }
+});
+
+test('plumbing guides have linked breadcrumbs, metadata and a responsive ZIP checker',async({page,request})=>{
+  const guide='/blog/emergency-plumbing';
+  expect(await (await request.get('/sitemap.xml')).text()).toContain(guide);
+  await page.goto(guide);
+  await expect(page.locator('html')).toHaveAttribute('lang','en-US');
+  await expect(page.getByRole('heading',{level:1})).toContainText('Emergency plumbing');
+  await expect(page.getByRole('navigation',{name:'Breadcrumb'}).getByRole('link',{name:'Resources'})).toHaveAttribute('href','/blog');
+  const types=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(node=>JSON.parse(node.textContent!)['@type']));
+  expect(types).toEqual(expect.arrayContaining(['Article','BreadcrumbList']));
+  for(const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto('/');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const bounds=await page.getByLabel('ZIP code',{exact:true}).boundingBox();
+    expect(bounds!.y+bounds!.height).toBeLessThan(900);
   }
 });
 test('homepage respects staff-edited headline and SEO description',async({page})=>{
