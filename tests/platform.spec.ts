@@ -48,7 +48,8 @@ test('public pages, crawl files, navigation and pending phone gating',async({pag
   await page.goto('/');
   await expect(page.getByRole('heading',{level:1})).toContainText('Plumbing problems?');
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','http://localhost:3100/');
+  const canonical=await page.locator('link[rel="canonical"]').getAttribute('href');
+  expect(new URL(canonical!).href).toBe('http://localhost:3100/');
   await page.getByText('Does checking my ZIP code book a visit?').click();
   await expect(page.getByText('The check looks for a phone referral.',{exact:false})).toBeVisible();
   await page.getByRole('link',{name:/Appliance Repair/}).first().click();
