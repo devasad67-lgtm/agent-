@@ -54,13 +54,13 @@ export function PlumbingAvailability({items,sticky=false}:{items:{slug:string;na
             {result?.message && <p>{result.message}</p>}
             {result?.disclosure && <p>{result.disclosure}</p>}
             {result?.availability==='unavailable' && <Link className="zip-fallback" href={'/service-request?'+new URLSearchParams({service:category})}>Send a service inquiry</Link>}
-            {phone && <a className="button" href={'tel:'+phone} onClick={trackCall}><Phone size={17} aria-hidden/> Call Now <span>{plumbingPhoneLabel}</span></a>}
+            {phone && <a className="button eligible-call" href={'tel:'+phone} onClick={trackCall}><Phone size={17} aria-hidden/><span>Call for Plumbing Assistance <strong>{plumbingPhoneLabel}</strong></span></a>}
           </div>
         </div>
       </div>
     </section>
     {sticky && <div className="mobile-referral">
-      {phone ? <a className="button" href={'tel:'+phone} onClick={trackCall}><Phone size={18} aria-hidden/> Call Now {plumbingPhoneLabel}</a> :
+      {phone ? <a className="button eligible-call" href={'tel:'+phone} onClick={trackCall}><Phone size={18} aria-hidden/><span>Call for Plumbing Assistance <strong>{plumbingPhoneLabel}</strong></span></a> :
         <Link className="button" href="#availability"><MapPin size={18} aria-hidden/> Check your ZIP code</Link>}
     </div>}
   </>;

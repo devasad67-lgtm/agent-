@@ -97,6 +97,7 @@ test('home ZIP checker shows the call number only for eligible referrals',async(
     await check.click();
     await expect(page.locator('.zip-result a')).toHaveAttribute('href','tel:+18333531750');
     await expect(page.locator('.mobile-referral a')).toHaveAttribute('href','tel:+18333531750');
+    await expect(page.locator('.zip-result a')).toHaveAccessibleName('Call for Plumbing Assistance +1 (833) 353-1750');
     const call=page.locator('.zip-result a');
     await call.evaluate(link=>link.addEventListener('click',event=>event.preventDefault(),{once:true}));
     await call.click();
