@@ -1,0 +1,22 @@
+name: Production health
+
+on:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the public Prisma Compute health endpoint
+        env:
+          HEALTH_URL: https://z9lun60w9qp953lxt9e2k2oa.ewr.prisma.build/api/health
+        run: |
+          status=$(curl --silent --show-error --max-time 35 --output health.json --write-out '%{http_code}' "$HEALTH_URL")
+          echo "Production health returned HTTP $status"
+          test "$status" = 200
+          jq --exit-status '.status == "ok"' health.json
