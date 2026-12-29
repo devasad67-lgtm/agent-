@@ -7,9 +7,45 @@
 - The baseline plumbing, drain/sewer, and water heater pages contained 125–129 words in the main content area, including calls to action. The production homepage exposed zero phone links and the database held no active approved plumbing campaigns or active assignments for the supplied number.
 - The original code set robots restrictions on staff routes and had no global public noindex header. Prisma adds the observed header outside the app response on the generated hostname. A public `index` tag cannot override an HTTP `noindex`. [Google robots directives](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
 
+## Live verification · December 29, 2026
+
+Release `b0a6738` is live on the existing Prisma Compute service as `cpv_s920v955gcd9m851cr1whgsz`. No production migration or database move was required.
+
+| Check | Before | After |
+|---|---:|---:|
+| Sitemap URLs returning HTTP 200 | 21/21 | 29/29 |
+| Same-origin link targets with no 4xx, 5xx, or redirects | 26/26 | 34/34 |
+| Sitemap pages with one H1 and a self-canonical | 21/21 | 29/29 |
+| Unique titles and descriptions | 21/21 each | 29/29 each |
+| Open Graph and Twitter metadata | 21/21 | 29/29 |
+| Public GETs carrying `X-Robots-Tag: noindex` | 21/21 | 29/29 |
+| HTML language | `en` | `en-US` |
+| Main-content words on plumbing, drain/sewer, water heaters | 129, 126, 125 | 384, 331, 313 |
+
+The crawl found zero orphan sitemap URLs and zero displayed images missing an alt attribute or rendered dimensions. A missing route returned 404 both times. The homepage and service/article requests still receive Prisma’s `noindex` header. The unchanged application origin behavior was verified by the public Next.js test response, which contains no app-level `X-Robots-Tag`. Staff routes now explicitly return `noindex, nofollow`, and anonymous requests to `/admin` returned HTTP 307 to `/login`.
+
+The production health route returned HTTP 200 with `{"status":"ok"}`. Live browser checks passed at 320, 390, 768, and 1440 pixels. ZIP 10001 reported an unconfirmed referral and exposed no telephone link. Eight isolated Playwright tests passed, including invalid ZIP, inactive campaign, authorized phone display, and a simulated click that prevented dialing. Lint, type checking, and Windows and Linux production builds passed. The production dependency audit identified zero known vulnerabilities. [Passing production health workflow](https://github.com/devasad67-lgtm/agent-/actions/runs/52542538521)
+
+The existing GitHub Actions 10-minute schedule remained configured. The API showed successful manual probes and zero completed scheduled runs at verification time.
+
+### Lighthouse comparison
+
+Lighthouse 13.9.1 against the public homepage over HTTPS. Each table row represents one lab run on the same workstation. The supplied PageSpeed Insights baseline is a separate run. The Lighthouse crawlability audit failed in every run because of the production response header.
+
+| Run | Performance | Accessibility | Best Practices | SEO | LCP | FCP | TBT | CLS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Mobile before | 75 | 100 | 100 | 69 | 1.6 s | 0.8 s | 1,220 ms | 0 |
+| Mobile after | 86 | 100 | 100 | 69 | 1.2 s | 1.2 s | 510 ms | 0 |
+| Desktop before | 98 | 100 | 100 | 69 | 0.4 s | 0.3 s | 100 ms | 0 |
+| Desktop after | 99 | 100 | 100 | 69 | 0.4 s | 0.3 s | 0 ms | 0 |
+
+Real-user Core Web Vitals, including INP, remain unverified.
+
 ## Hosting and verification
 
 Netlify Free is configured as the replacement-host candidate. It supports Next.js App Router, server actions, route handlers, and commercial sites. Its managed production hostname requires no domain purchase. Monthly credits limit the free service. An authorized Free workspace and production deployment are required to verify the hostname and its response headers. Keep the Prisma Postgres database, configure its existing pooled URL as a Netlify function secret, and set `SITE_URL` to the production hostname. Set the existing rate-limit secret through the host’s secret store. Disable preview access to production data and configure `SITE_INDEXING_DISABLED=1` for other preview hosts. [Netlify Next.js adapter](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) · [Netlify Free commercial use](https://www.netlify.com/solutions/web-applications/) · [Production and preview URLs](https://docs.netlify.com/deploy/deploy-overview/)
+
+Netlify CLI authorization was still pending when the Prisma release was verified. The candidate has not been published. The approved Lead Smart traffic sources, coverage, hours, and tracking-number assignment also remain unverified, so there are no unconditional call links or location pages.
 
 Before changing the canonical hostname or redirecting the Prisma URL, verify GET headers, the sitemap, the health endpoint, anonymous admin redirection, and the ZIP checker on the candidate. Use the existing database without running migrations for this release. The repository currently includes no new migration.
 
